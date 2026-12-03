@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!--/* Página exibida automaticamente pelo Spring Boot em erros inesperados (HTTP 500). Não expõe detalhes técnicos. */-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(~{::title})}">
+    <title>Erro inesperado | BML Academias</title>
+</head>
+<body class="bg-body-tertiary d-flex align-items-center min-vh-100">
+<main class="container text-center">
+    <i class="bi bi-bug display-1 text-danger"></i>
+    <h1 class="h3 fw-bold mt-3">Algo deu errado</h1>
+    <p class="text-body-secondary">Ocorreu um erro inesperado. Tente novamente em instantes.</p>
+    <a th:href="@{/}" class="btn btn-bml"><i class="bi bi-house me-1"></i> Voltar ao início</a>
+</main>
+</body>
+</html>

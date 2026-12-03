@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--/*
+    Detalhe de um treino finalizado: resumo e exercícios feitos, com a prescrição do dia
+    (séries, repetições e carga guardadas no momento da marcação).
+    Dados: "detalhe" (HistoricoDetalheDTO).
+*/-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout-aluno :: layout(~{::title}, ~{::main}, 'progresso')}">
+<head>
+    <title>Treino finalizado | BML Academias</title>
+</head>
+<body>
+<main th:with="r=${detalhe.resumo}">
+    <a th:href="@{/aluno/progresso}" class="small text-decoration-none d-inline-block mb-2">
+        <i class="bi bi-arrow-left"></i> Voltar ao progresso
+    </a>
+
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="identificador-treino identificador-treino-lg" th:text="${r.identificador}">A</span>
+                <div class="min-w-0">
+                    <div class="small text-body-secondary text-uppercase fw-semibold">Treino finalizado</div>
+                    <h1 class="h5 fw-bold mb-0 text-truncate" th:text="${r.nome}">Peito e Tríceps</h1>
+                </div>
+            </div>
+            <div class="row g-2 text-center">
+                <div class="col-4">
+                    <div class="info-serie">
+                        <div class="fw-bold" th:text="${r.dataTexto()}">02/12/2026</div>
+                        <div class="small text-body-secondary" th:text="|às ${r.horaTexto()}|">às 18:45</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="info-serie">
+                        <div class="fw-bold" th:text="${r.duracaoTexto()}">52 min</div>
+                        <div class="small text-body-secondary">duração</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="info-serie">
+                        <div class="fw-bold" th:text="${r.total != null} ? ${r.feitos} + '/' + ${r.total} : ${r.feitos}">4/5</div>
+                        <div class="small text-body-secondary">exercícios</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h6 fw-bold text-uppercase text-body-secondary mb-2">Exercícios feitos</h2>
+    <ul class="list-group shadow-sm">
+        <li th:each="x : ${detalhe.exercicios}" class="list-group-item d-flex align-items-center gap-3 py-3">
+            <i class="bi bi-check-circle-fill text-success fs-5"></i>
+            <div class="flex-grow-1 min-w-0">
+                <div class="fw-semibold text-truncate" th:text="${x.exercicioNome}">Supino reto</div>
+                <div class="small text-body-secondary">
+                    <span th:text="${x.seriesTexto()}">4 × 12</span> ·
+                    <span th:text="${x.pesoTexto()}">20 kg</span>
+                </div>
+            </div>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!--/*
+  Detalhe do treino: exercícios configurados (com ordem).
+  Modelo: mostra também os alunos que receberam uma cópia.
+  Treino de aluno: indica de quem é e de qual modelo veio.
+*/-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout-admin :: layout(~{::title}, ~{::main}, ${treino.modelo} ? 'treinos' : 'alunos')}">
+<head>
+    <title th:text="${treino.titulo} + ' | BML Academias'">Treino | BML Academias</title>
+</head>
+<body>
+<main>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <th:block th:replace="~{fragments/treino-breadcrumb :: itens(${treino}, false)}"></th:block>
+        </ol>
+    </nav>
+
+    <!-- Cabeçalho -->
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+        <span class="identificador-treino identificador-treino-lg" th:text="${treino.identificador}">A</span>
+        <div class="flex-grow-1">
+            <h1 class="h3 mb-1" th:text="${treino.nome}">Peito e Tríceps</h1>
+            <div class="small text-body-secondary">
+                <span class="badge me-1"
+                      th:classappend="${treino.ativo} ? 'text-bg-success' : 'text-bg-secondary'"
+                      th:text="${treino.status.descricao}">Ativo</span>
+                <span class="badge text-bg-light border me-1" th:if="${treino.modelo}">Modelo</span>
+                <span class="badge text-bg-info me-1" th:unless="${treino.modelo}"
+                      th:text="'Treino de ' + ${treino.alunoNome}">Treino de Maria</span>
+                Criado em <span th:text="${#temporals.format(treino.dataCriacao, 'dd/MM/yyyy')}">01/01/2026</span>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/admin/treinos/{id}/editar(id=${treino.id})}" class="btn btn-outline-primary">
+                <i class="bi bi-pencil me-1"></i> Editar
+            </a>
+            <form th:if="${treino.modelo}" th:action="@{/admin/treinos/{id}/excluir(id=${treino.id})}" method="post"
+                  th:data-confirm="'Excluir o modelo ' + ${treino.nome} + '? Os alunos que já o receberam continuam com as suas cópias.'">
+                <button type="submit" class="btn btn-outline-danger" title="Excluir modelo">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="alert alert-light border small py-2" th:if="${treino.modelo}">
+        <i class="bi bi-info-circle me-1"></i>
+        Este é um <strong>modelo</strong>. Ao ser associado a um aluno, ele é copiado; alterações feitas aqui
+        valem para os próximos alunos, não para quem já recebeu o treino.
+    </div>
+    <div class="alert alert-info small py-2" th:unless="${treino.modelo}">
+        <i class="bi bi-person-check me-1"></i>
+        Treino personalizado de <strong th:text="${treino.alunoNome}">Maria</strong>.
+        As alterações valem só para este aluno.
+        <th:block th:if="${treino.origemId}">
+            Baseado no modelo
+            <a th:href="@{/admin/treinos/{id}(id=${treino.origemId})}" th:text="${treino.origemNome}">Peito e Tríceps</a>.
+        </th:block>
+    </div>
+
+    <p class="text-body-secondary" th:if="${treino.descricao}" th:text="${treino.descricao}">Descrição</p>
+
+    <div class="row g-3">
+        <!-- Exercícios -->
+        <div th:class="${treino.modelo} ? 'col-xl-9' : 'col-12'">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-body d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold"><i class="bi bi-list-ol me-1"></i> Exercícios do treino</span>
+                    <a th:href="@{/admin/treinos/{id}/series/nova(id=${treino.id})}" class="btn btn-sm btn-bml">
+                        <i class="bi bi-plus-lg me-1"></i> Adicionar exercício
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th style="width: 2.5rem">#</th>
+                            <th style="width: 4.5rem"></th>
+                            <th>Exercício</th>
+                            <th class="text-nowrap">Séries × Reps</th>
+                            <th>Peso</th>
+                            <th>Descanso</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="serie, it : ${series}">
+                            <td class="fw-semibold text-body-secondary" th:text="${serie.ordem}">1</td>
+                            <td>
+                                <div class="ratio ratio-1x1 serie-thumb rounded overflow-hidden bg-body-tertiary">
+                                    <img th:replace="~{fragments/imagem-exercicio :: imagem(${serie.imagemUrl}, ${serie.exercicioNome}, '')}">
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold" th:text="${serie.exercicioNome}">Supino reto</div>
+                                <span class="badge badge-grupo" th:text="${serie.grupoMuscular.descricao}">Peito</span>
+                                <div class="small text-body-secondary mt-1" th:if="${serie.observacoes}">
+                                    <i class="bi bi-chat-left-text me-1"></i><span th:text="${serie.observacoes}">Obs.</span>
+                                </div>
+                            </td>
+                            <td class="text-nowrap" th:text="${serie.seriesTexto}">4 × 12</td>
+                            <td class="text-nowrap" th:text="${serie.pesoTexto}">20 kg</td>
+                            <td class="text-nowrap" th:text="${serie.descansoTexto}">60 s</td>
+                            <td class="text-end text-nowrap">
+                                <form th:action="@{/admin/treinos/{t}/series/{id}/subir(t=${treino.id}, id=${serie.id})}"
+                                      method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Mover para cima"
+                                            th:disabled="${it.first}"><i class="bi bi-arrow-up"></i></button>
+                                </form>
+                                <form th:action="@{/admin/treinos/{t}/series/{id}/descer(t=${treino.id}, id=${serie.id})}"
+                                      method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Mover para baixo"
+                                            th:disabled="${it.last}"><i class="bi bi-arrow-down"></i></button>
+                                </form>
+                                <a th:href="@{/admin/treinos/{t}/series/{id}/editar(t=${treino.id}, id=${serie.id})}"
+                                   class="btn btn-sm btn-outline-primary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form th:action="@{/admin/treinos/{t}/series/{id}/remover(t=${treino.id}, id=${serie.id})}"
+                                      method="post" class="d-inline"
+                                      th:data-confirm="|Remover ${serie.exercicioNome} deste treino?|">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Remover">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(series)}">
+                            <td colspan="7" class="text-center text-body-secondary py-5">
+                                <i class="bi bi-activity display-6 d-block mb-2"></i>
+                                Nenhum exercício neste treino ainda.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alunos que receberam o modelo -->
+        <div class="col-xl-3" th:if="${treino.modelo}">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-body fw-semibold">
+                    <i class="bi bi-people me-1"></i> Alunos que receberam
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center"
+                        th:each="aluno : ${alunos}">
+                        <a th:href="@{/admin/alunos/{id}/treinos(id=${aluno.alunoId})}" class="text-decoration-none">
+                            <span th:text="${aluno.nome}">Aluno</span>
+                            <span class="badge text-bg-secondary ms-1" th:unless="${aluno.ativo}">Inativo</span>
+                        </a>
+                        <a th:href="@{/admin/treinos/{id}(id=${aluno.treinoId})}" class="small text-nowrap"
+                           title="Ver o treino personalizado deste aluno">ver treino</a>
+                    </li>
+                    <li class="list-group-item text-body-secondary small" th:if="${#lists.isEmpty(alunos)}">
+                        Nenhum aluno recebeu este modelo. Associe pela tela de treinos do aluno.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

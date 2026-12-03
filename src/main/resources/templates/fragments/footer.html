@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<footer th:fragment="footer" class="border-top bg-body py-3 px-4 small text-body-secondary">
+    &copy; <span th:text="${#temporals.year(#temporals.createNow())}">2026</span>
+    BML Academias &middot; Sistema de Gestão de Academia
+</footer>
+</html>

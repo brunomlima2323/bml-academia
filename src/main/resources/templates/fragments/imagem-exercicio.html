@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+    Imagem demonstrativa de exercício - ÚNICO ponto de exibição de GIFs no sistema.
+    Parâmetros:
+      url    -> imagem já resolvida pelo ExercicioImagemResolver (nunca nula)
+      alt    -> texto alternativo (nome do exercício)
+      classe -> classes CSS adicionais
+
+    Se a imagem cadastrada não carregar (link quebrado), o onerror troca pela imagem padrão.
+    O onerror é um atributo HTML estático (não processado pelo Thymeleaf); o endereço vem de data-fallback.
+    "imagemPadraoExercicio" é um atributo global (AtributosGlobaisAdvice -> ExercicioImagemResolver).
+*/-->
+<img th:fragment="imagem(url, alt, classe)"
+     th:src="@{${url}}"
+     th:alt="${alt}"
+     th:class="|exercicio-imagem ${classe}|"
+     th:data-fallback="@{${imagemPadraoExercicio}}"
+     onerror="this.onerror=null; this.src=this.dataset.fallback;"
+     loading="lazy"
+     src="" alt="">
+</html>

@@ -1,0 +1,247 @@
+/* ============================================================
+   BML Academias - estilos globais
+   ============================================================ */
+
+:root {
+    --bml-primary: #f97316;        /* laranja da marca */
+    --bml-primary-hover: #ea580c;
+    --bml-sidebar-bg: #111827;
+    --bml-sidebar-width: 250px;
+}
+
+.min-w-0 { min-width: 0; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    background-color: var(--bml-sidebar-bg) !important;
+}
+
+@media (min-width: 992px) {
+    .sidebar {
+        width: var(--bml-sidebar-width);
+        flex-shrink: 0;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+    }
+}
+
+.sidebar .nav-link {
+    color: rgba(255, 255, 255, .75);
+    border-radius: .5rem;
+}
+
+.sidebar .nav-link:hover {
+    color: #fff;
+    background-color: rgba(255, 255, 255, .08);
+}
+
+.sidebar .nav-link.active {
+    color: #fff;
+    background-color: var(--bml-primary);
+}
+
+/* ---------- Componentes ---------- */
+.btn-bml {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--bml-primary);
+    --bs-btn-border-color: var(--bml-primary);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--bml-primary-hover);
+    --bs-btn-hover-border-color: var(--bml-primary-hover);
+    --bs-btn-active-bg: var(--bml-primary-hover);
+    --bs-btn-active-border-color: var(--bml-primary-hover);
+}
+
+/* ---------- Login ---------- */
+.login-page {
+    background: radial-gradient(circle at top, #1f2937 0%, var(--bml-sidebar-bg) 70%);
+}
+
+/* ---------- Área do aluno (mobile first) ---------- */
+.area-aluno {
+    background-color: #f3f4f6;
+}
+
+.container-aluno {
+    max-width: 720px;
+}
+
+.card-boas-vindas {
+    background: linear-gradient(135deg, var(--bml-primary) 0%, #c2410c 100%);
+    border-radius: 1rem;
+}
+
+/* ---------- Exercícios ---------- */
+.exercicio-imagem {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.badge-grupo {
+    color: var(--bml-primary-hover);
+    background-color: rgba(249, 115, 22, .12);
+}
+
+.texto-limitado {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.card-indicador .icone {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: .75rem;
+    font-size: 1.4rem;
+    color: var(--bml-primary);
+    background-color: rgba(249, 115, 22, .12);
+}
+
+/* ---------- Treinos ---------- */
+.identificador-treino {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background-color: var(--bml-primary);
+    color: #fff;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.identificador-treino-lg {
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 1.5rem;
+}
+
+.serie-thumb {
+    width: 3.5rem;
+}
+
+
+/* ---------- Área do aluno: navegação inferior e treino ---------- */
+.conteudo-aluno {
+    padding-bottom: 5.5rem !important; /* espaço para a navegação inferior */
+}
+
+.nav-inferior {
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-inferior-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .15rem;
+    padding: .55rem 0;
+    font-size: .75rem;
+    color: #6b7280;
+    text-decoration: none;
+}
+
+.nav-inferior-item i {
+    font-size: 1.3rem;
+}
+
+.nav-inferior-item.ativo {
+    color: var(--bml-primary);
+    font-weight: 600;
+}
+
+.identificador-claro {
+    background-color: #fff;
+    color: var(--bml-primary-hover);
+}
+
+.progress-claro {
+    background-color: rgba(255, 255, 255, .3);
+}
+
+.item-atual {
+    border-left: 4px solid var(--bml-primary);
+    background-color: rgba(249, 115, 22, .06);
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+.cabecalho-treino {
+    position: sticky;
+    top: 3.6rem; /* abaixo da navbar */
+    z-index: 10;
+}
+
+.card-exercicio {
+    border-radius: 1rem;
+    overflow: hidden;
+    scroll-margin-top: 13.5rem; /* âncora #serie-x não fica escondida sob o cabeçalho fixo */
+}
+
+.card-exercicio.concluido {
+    outline: 2px solid var(--bs-success);
+}
+
+.card-exercicio.concluido .ratio {
+    opacity: .55;
+}
+
+.info-serie {
+    background-color: #f3f4f6;
+    border-radius: .75rem;
+    padding: .5rem .25rem;
+}
+
+/* ---------- Área do aluno: gráfico de frequência semanal (barras em CSS) ---------- */
+.grafico-semanas {
+    display: flex;
+    align-items: flex-end;
+    gap: .5rem;
+    height: 9rem;
+    border-bottom: 1px solid #e5e7eb; /* linha de base */
+    padding-bottom: 1.5rem;            /* espaço para os rótulos das semanas */
+    position: relative;
+}
+
+.grafico-semanas li {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    position: relative;
+}
+
+.grafico-barra {
+    display: block;
+    width: 100%;
+    max-width: 1.75rem;
+    min-height: 2px;                   /* semana sem treino continua visível como um traço */
+    background-color: var(--bml-primary-hover);
+    border-radius: 4px 4px 0 0;
+}
+
+.grafico-valor {
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.grafico-rotulo {
+    position: absolute;
+    bottom: -1.4rem;
+    font-size: .68rem;
+    color: #6b7280;
+    white-space: nowrap;
+}

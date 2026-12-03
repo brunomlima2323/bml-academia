@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!--/* Formulário único para cadastro (id nulo) e edição (id preenchido) de aluno. */-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout-admin :: layout(~{::title}, ~{::main}, 'alunos')}">
+<head>
+    <title th:text="${aluno.novo} ? 'Novo aluno | BML Academias' : 'Editar aluno | BML Academias'">Aluno</title>
+</head>
+<body>
+<main>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/admin/alunos}">Alunos</a></li>
+            <li class="breadcrumb-item active" th:text="${aluno.novo} ? 'Novo' : 'Editar'">Novo</li>
+        </ol>
+    </nav>
+
+    <h1 class="h3 mb-4" th:text="${aluno.novo} ? 'Novo aluno' : 'Editar aluno'">Novo aluno</h1>
+
+    <form th:action="${aluno.novo} ? @{/admin/alunos} : @{/admin/alunos/{id}(id=${aluno.id})}"
+          th:object="${aluno}" method="post" novalidate>
+
+        <div th:replace="~{fragments/formulario :: errosGlobais}"></div>
+
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-body fw-semibold">
+                <i class="bi bi-person-vcard me-1"></i> Dados pessoais
+            </div>
+            <div class="card-body row g-3">
+                <div class="col-12" th:insert="~{fragments/formulario :: campo('nome', 'Nome completo', 'text')}"></div>
+                <div class="col-md-4" th:insert="~{fragments/formulario :: campo('cpf', 'CPF (opcional)', 'text')}"></div>
+                <div class="col-md-4" th:insert="~{fragments/formulario :: campo('dataNascimento', 'Data de nascimento', 'date')}"></div>
+                <div class="col-md-4" th:insert="~{fragments/formulario :: campo('telefone', 'Telefone', 'tel')}"></div>
+                <div class="col-md-8" th:insert="~{fragments/formulario :: campo('email', 'E-mail', 'email')}"></div>
+                <div class="col-md-4" th:insert="~{fragments/formulario :: campo('dataMatricula', 'Data de matrícula', 'date')}"></div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-body fw-semibold">
+                <i class="bi bi-shield-lock me-1"></i> Acesso ao sistema
+            </div>
+            <div class="card-body row g-3">
+                <div class="col-md-4" th:insert="~{fragments/formulario :: campo('username', 'Usuário', 'text')}"></div>
+
+                <th:block th:if="*{novo}">
+                    <div class="col-md-4" th:insert="~{fragments/formulario :: campoSenha('senha', 'Senha', null)}"></div>
+                    <div class="col-md-4" th:insert="~{fragments/formulario :: campoSenha('confirmacaoSenha', 'Confirmar senha', 'senhaConfirmada')}"></div>
+                </th:block>
+
+                <div class="col-md-8 d-flex align-items-end" th:unless="*{novo}">
+                    <p class="text-body-secondary small mb-2">
+                        <i class="bi bi-info-circle"></i>
+                        Para alterar a senha, use a opção
+                        <a th:href="@{/admin/alunos/{id}/senha(id=*{id})}">Redefinir senha</a>.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-bml">
+                <i class="bi bi-check-lg me-1"></i> Salvar
+            </button>
+            <a th:href="@{/admin/alunos}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

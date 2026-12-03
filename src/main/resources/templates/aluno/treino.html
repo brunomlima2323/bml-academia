@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<!--/*
+    Tela de um treino do aluno.
+    - Treino atual (treino.atual): exercícios com botão para marcar/desmarcar como feito.
+    - Outro treino da sequência: somente consulta.
+    - treino nulo: aluno sem treino programado.
+*/-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout-aluno :: layout(~{::title}, ~{::main}, ${treino != null and treino.atual} ? 'treino' : 'inicio')}">
+<head>
+    <title>Treino | BML Academias</title>
+</head>
+<body>
+<main>
+    <div th:if="${treino == null}" class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5 text-body-secondary">
+            <i class="bi bi-calendar-x display-6 d-block mb-2"></i>
+            <div class="fw-semibold">Nenhum treino programado</div>
+            <div class="small">Fale com o seu instrutor para montar a sua sequência de treinos.</div>
+        </div>
+    </div>
+
+    <th:block th:if="${treino != null}">
+        <a th:unless="${treino.atual}" th:href="@{/aluno}" class="small text-decoration-none d-inline-block mb-2">
+            <i class="bi bi-arrow-left"></i> Voltar
+        </a>
+
+        <!-- Cabeçalho com progresso (fica fixo no topo ao rolar) -->
+        <div class="card border-0 shadow-sm mb-3 cabecalho-treino">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="identificador-treino identificador-treino-lg" th:text="${treino.identificador}">A</span>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="small text-body-secondary text-uppercase fw-semibold"
+                             th:text="${treino.atual} ? 'Treino de hoje' : 'Consulta'">Treino de hoje</div>
+                        <h1 class="h5 fw-bold mb-0 text-truncate" th:text="${treino.nome}">Peito e tríceps</h1>
+                    </div>
+                </div>
+                <div th:if="${treino.atual}" class="mt-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-body-secondary">Exercícios feitos</span>
+                        <span class="fw-semibold"
+                              th:text="${treino.concluidos()} + ' de ' + ${treino.totalExercicios()}">0 de 6</span>
+                    </div>
+                    <div class="progress" role="progressbar" style="height: .6rem"
+                         th:aria-valuenow="${treino.percentual()}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar bg-success" th:style="|width: ${treino.percentual()}%|"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p th:if="${treino.descricao}" class="small text-body-secondary" th:text="${treino.descricao}">Descrição</p>
+
+        <div th:unless="${treino.atual}" class="alert alert-light border small d-flex gap-2">
+            <i class="bi bi-info-circle"></i>
+            <span>Este treino não é o de hoje. Você pode consultá-lo; a marcação dos exercícios é feita no treino de hoje.</span>
+        </div>
+
+        <div th:if="${treino.completo()}" class="alert alert-success d-flex gap-2">
+            <i class="bi bi-trophy-fill"></i>
+            <span>Todos os exercícios feitos, mandou bem! Finalize o treino para liberar o próximo.</span>
+        </div>
+
+        <div th:if="${#lists.isEmpty(treino.exercicios)}" class="card border-0 shadow-sm">
+            <div class="card-body text-center py-4 text-body-secondary small">
+                Este treino ainda não tem exercícios.
+            </div>
+        </div>
+
+        <!-- Exercícios -->
+        <div th:each="item, st : ${treino.exercicios}" th:with="s=${item.serie}"
+             th:id="|serie-${s.id}|"
+             class="card border-0 shadow-sm mb-3 card-exercicio"
+             th:classappend="${item.concluido} ? 'concluido'">
+            <div class="ratio ratio-16x9 bg-white rounded-top">
+                <img th:replace="~{fragments/imagem-exercicio :: imagem(${s.imagemUrl}, ${s.exercicioNome}, 'p-2')}" src="" alt="">
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                    <div class="min-w-0">
+                        <div class="small text-body-secondary" th:text="|Exercício ${st.count} de ${st.size}|">Exercício 1 de 6</div>
+                        <h2 class="h6 fw-bold mb-1" th:text="${s.exercicioNome}">Supino reto</h2>
+                        <span class="badge badge-grupo" th:text="${s.grupoMuscular.descricao}">Peito</span>
+                    </div>
+                    <i th:if="${item.concluido}" class="bi bi-check-circle-fill text-success fs-3"></i>
+                </div>
+
+                <div class="row g-2 text-center mb-2">
+                    <div class="col-4">
+                        <div class="info-serie">
+                            <div class="fw-bold" th:text="${s.seriesTexto()}">4 × 12</div>
+                            <div class="small text-body-secondary">séries</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="info-serie">
+                            <div class="fw-bold" th:text="${s.pesoTexto()}">20 kg</div>
+                            <div class="small text-body-secondary">carga</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="info-serie">
+                            <div class="fw-bold" th:text="${s.descansoTexto()}">60 s</div>
+                            <div class="small text-body-secondary">descanso</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${s.observacoes}" class="small mb-2">
+                    <i class="bi bi-chat-left-text text-body-secondary me-1"></i>
+                    <span th:text="${s.observacoes}">Observação do instrutor</span>
+                </div>
+
+                <details th:if="${item.instrucoes}" class="small mb-2">
+                    <summary class="text-body-secondary">Como executar</summary>
+                    <p class="mt-2 mb-0" th:text="${item.instrucoes}">Instruções</p>
+                </details>
+
+                <form th:if="${treino.atual}" th:action="@{/aluno/treino/series/{id}/alternar(id=${s.id})}"
+                      method="post" class="mt-3">
+                    <button th:unless="${item.concluido}" type="submit" class="btn btn-bml w-100 py-2 fw-semibold">
+                        <i class="bi bi-check2 me-1"></i>Marcar como feito
+                    </button>
+                    <button th:if="${item.concluido}" type="submit" class="btn btn-outline-success w-100 py-2 fw-semibold">
+                        <i class="bi bi-check-circle-fill me-1"></i>Feito · desfazer
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Finalizar: só no treino de hoje, depois de marcar pelo menos um exercício -->
+        <div th:if="${treino.atual and !#lists.isEmpty(treino.exercicios)}" class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <form th:if="${treino.emAndamento}" th:action="@{/aluno/treino/finalizar}" method="post">
+                    <p th:unless="${treino.completo()}" class="small text-body-secondary mb-2"
+                       th:text="|Você fez ${treino.concluidos()} de ${treino.totalExercicios()} exercícios. Pode finalizar mesmo assim; o próximo treino da sequência será liberado.|">
+                        Você fez 2 de 6 exercícios.
+                    </p>
+                    <button type="submit" class="btn btn-success w-100 py-3 fw-bold">
+                        <i class="bi bi-flag-fill me-1"></i>Finalizar treino
+                    </button>
+                </form>
+                <div th:unless="${treino.emAndamento}" class="small text-body-secondary text-center">
+                    <i class="bi bi-info-circle me-1"></i>Marque pelo menos um exercício para poder finalizar o treino.
+                </div>
+            </div>
+        </div>
+    </th:block>
+</main>
+</body>
+</html>

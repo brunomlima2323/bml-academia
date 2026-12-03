@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--/*
+  Cadastro de modelo (id nulo) e edição (id preenchido) de modelo ou de treino de aluno.
+  Na edição, o controller envia também "treino" (TreinoDTO) para o breadcrumb.
+*/-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout-admin :: layout(~{::title}, ~{::main}, ${treino == null or treino.modelo} ? 'treinos' : 'alunos')}">
+<head>
+    <title th:text="${treinoForm.novo} ? 'Novo treino | BML Academias' : 'Editar treino | BML Academias'">Treino</title>
+</head>
+<body>
+<main>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item" th:if="${treinoForm.novo}"><a th:href="@{/admin/treinos}">Treinos</a></li>
+            <th:block th:unless="${treinoForm.novo}">
+                <th:block th:replace="~{fragments/treino-breadcrumb :: itens(${treino}, true)}"></th:block>
+            </th:block>
+            <li class="breadcrumb-item active" th:text="${treinoForm.novo} ? 'Novo' : 'Editar'">Novo</li>
+        </ol>
+    </nav>
+
+    <h1 class="h3 mb-1" th:text="${treinoForm.novo} ? 'Novo treino' : 'Editar treino'">Novo treino</h1>
+    <p class="text-body-secondary mb-4">
+        <th:block th:if="${treinoForm.novo}">O treino é criado como <strong>modelo</strong> e depois pode ser associado aos alunos.</th:block>
+        <th:block th:unless="${treinoForm.novo}"
+                  th:text="${treino.modelo} ? 'Modelo da academia.' : 'Treino personalizado de ' + ${treino.alunoNome} + '.'">Modelo da academia.</th:block>
+    </p>
+
+    <form th:action="${treinoForm.novo} ? @{/admin/treinos} : @{/admin/treinos/{id}(id=${treinoForm.id})}"
+          th:object="${treinoForm}" method="post" novalidate>
+
+        <div th:replace="~{fragments/formulario :: errosGlobais}"></div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body row g-3">
+                <div class="col-4 col-md-2" th:insert="~{fragments/formulario :: campo('identificador', 'Identificação', 'text')}"></div>
+                <div class="col-8 col-md-7" th:insert="~{fragments/formulario :: campo('nome', 'Nome', 'text')}"></div>
+                <div class="col-md-3" th:insert="~{fragments/formulario :: campoSelect('status', 'Status', ${statusOpcoes})}"></div>
+                <div class="col-12" th:insert="~{fragments/formulario :: campoTexto('descricao', 'Descrição', 3)}"></div>
+                <div class="col-12 form-text mt-0">
+                    A identificação (A, B, C, D...) aparece para o aluno e define a posição inicial do treino
+                    na sequência dele. Ex.: <strong>A</strong> — <em>Peito e Tríceps</em>.
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-bml">
+                <i class="bi bi-check-lg me-1"></i> Salvar
+            </button>
+            <a th:href="${treinoForm.novo} ? @{/admin/treinos} : @{/admin/treinos/{id}(id=${treinoForm.id})}"
+               class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

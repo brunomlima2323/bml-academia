@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Exercício sem demonstração">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3f4f6"/>
+      <stop offset="1" stop-color="#e5e7eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#fundo)"/>
+
+  <!-- Halter -->
+  <g transform="translate(200 130)" fill="#f97316">
+    <rect x="-70" y="-6" width="140" height="12" rx="6" fill="#9ca3af"/>
+    <rect x="-92" y="-34" width="18" height="68" rx="5"/>
+    <rect x="-112" y="-24" width="16" height="48" rx="5"/>
+    <rect x="74" y="-34" width="18" height="68" rx="5"/>
+    <rect x="96" y="-24" width="16" height="48" rx="5"/>
+  </g>
+
+  <text x="200" y="222" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+        font-size="18" font-weight="600" fill="#4b5563">Sem demonstração</text>
+  <text x="200" y="246" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+        font-size="13" fill="#9ca3af">BML Academias</text>
+</svg>

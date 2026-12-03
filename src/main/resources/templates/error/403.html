@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!--/* Página exibida automaticamente pelo Spring Boot quando o acesso é negado (HTTP 403). */-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(~{::title})}">
+    <title>Acesso negado | BML Academias</title>
+</head>
+<body class="bg-body-tertiary d-flex align-items-center min-vh-100">
+<main class="container text-center">
+    <i class="bi bi-shield-lock display-1 text-danger"></i>
+    <h1 class="h3 fw-bold mt-3">Acesso negado</h1>
+    <p class="text-body-secondary">Você não tem permissão para acessar esta página.</p>
+    <a th:href="@{/}" class="btn btn-bml"><i class="bi bi-house me-1"></i> Voltar ao início</a>
+</main>
+</body>
+</html>

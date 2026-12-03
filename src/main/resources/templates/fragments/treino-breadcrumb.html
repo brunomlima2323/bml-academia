@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!--/*
+  Início do breadcrumb das telas de um treino (detalhe, edição, exercícios).
+  Modelo:          Treinos › Treino A
+  Treino de aluno: Alunos › Maria › Treino A
+  Parâmetros: treino (TreinoDTO) e linkTreino (true quando "Treino A" deve ser um link).
+*/-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="itens(treino, linkTreino)">
+    <li class="breadcrumb-item" th:if="${treino.modelo}"><a th:href="@{/admin/treinos}">Treinos</a></li>
+    <th:block th:unless="${treino.modelo}">
+        <li class="breadcrumb-item"><a th:href="@{/admin/alunos}">Alunos</a></li>
+        <li class="breadcrumb-item">
+            <a th:href="@{/admin/alunos/{id}/treinos(id=${treino.alunoId})}" th:text="${treino.alunoNome}">Aluno</a>
+        </li>
+    </th:block>
+    <li class="breadcrumb-item" th:classappend="${linkTreino} ? '' : 'active'">
+        <a th:if="${linkTreino}" th:href="@{/admin/treinos/{id}(id=${treino.id})}"
+           th:text="'Treino ' + ${treino.identificador}">Treino A</a>
+        <span th:unless="${linkTreino}" th:text="'Treino ' + ${treino.identificador}">Treino A</span>
+    </li>
+</th:block>
+</body>
+</html>

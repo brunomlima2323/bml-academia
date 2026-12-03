@@ -1,0 +1,9 @@
+Coloque nesta pasta os GIFs demonstrativos dos exercícios.
+
+Exemplo:
+  arquivo:  src/main/resources/static/images/exercicios/supino-reto.gif
+  cadastro: /images/exercicios/supino-reto.gif   (campo "Imagem (GIF)" do exercício)
+
+Também é possível informar uma URL externa (https://...).
+Exercícios sem imagem exibem automaticamente /images/default/exercicio-default.svg.
+Use apenas imagens que você tenha direito de utilizar.

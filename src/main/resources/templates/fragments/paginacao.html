@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+    Paginação reutilizável para objetos Page do Spring Data.
+    Parâmetros:
+      pagina  -> org.springframework.data.domain.Page
+      urlBase -> URL da listagem já com os filtros atuais, ex.: @{/admin/alunos(termo=${termo})}
+    O parâmetro "page" é acrescentado ao final da URL.
+*/-->
+<nav th:fragment="paginacao(pagina, urlBase)"
+     th:with="sep=${#strings.contains(urlBase, '?')} ? '&' : '?'"
+     class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"
+     aria-label="Paginação">
+
+    <small class="text-body-secondary"
+           th:text="|Página ${pagina.number + 1} de ${pagina.totalPages > 0 ? pagina.totalPages : 1} · ${pagina.totalElements} registro(s)|">
+        Página 1 de 1
+    </small>
+
+    <ul class="pagination pagination-sm mb-0" th:if="${pagina.totalPages > 1}">
+        <li class="page-item" th:classappend="${pagina.first} ? 'disabled'">
+            <a class="page-link" th:href="${urlBase + sep + 'page=' + (pagina.number - 1)}" aria-label="Anterior">&laquo;</a>
+        </li>
+        <li class="page-item" th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}"
+            th:classappend="${i == pagina.number} ? 'active'">
+            <a class="page-link" th:href="${urlBase + sep + 'page=' + i}" th:text="${i + 1}">1</a>
+        </li>
+        <li class="page-item" th:classappend="${pagina.last} ? 'disabled'">
+            <a class="page-link" th:href="${urlBase + sep + 'page=' + (pagina.number + 1)}" aria-label="Próxima">&raquo;</a>
+        </li>
+    </ul>
+</nav>
+</html>

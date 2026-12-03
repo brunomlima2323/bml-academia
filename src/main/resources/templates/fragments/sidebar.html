@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+    Menu lateral do admin.
+    Em telas grandes (lg+) fica fixo; em telas pequenas vira um offcanvas aberto pelo botão do header.
+*/-->
+<aside th:fragment="sidebar(menu)" id="sidebar"
+       class="sidebar offcanvas-lg offcanvas-start text-bg-dark" tabindex="-1">
+
+    <div class="offcanvas-header border-bottom border-secondary">
+        <span class="fs-5 fw-bold"><i class="bi bi-lightning-charge-fill text-warning"></i> BML Academias</span>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+                data-bs-target="#sidebar" aria-label="Fechar"></button>
+    </div>
+
+    <div class="offcanvas-body d-flex flex-column p-3">
+        <a th:href="@{/admin}" class="sidebar-brand d-none d-lg-flex align-items-center gap-2 mb-4 text-white text-decoration-none">
+            <i class="bi bi-lightning-charge-fill text-warning fs-4"></i>
+            <span class="fs-5 fw-bold">BML Academias</span>
+        </a>
+
+        <nav class="nav nav-pills flex-column gap-1">
+            <a class="nav-link" th:href="@{/admin}"
+               th:classappend="${menu == 'dashboard'} ? 'active'">
+                <i class="bi bi-speedometer2 me-2"></i>Dashboard
+            </a>
+            <a class="nav-link" th:href="@{/admin/alunos}"
+               th:classappend="${menu == 'alunos'} ? 'active'">
+                <i class="bi bi-people me-2"></i>Alunos
+            </a>
+            <a class="nav-link" th:href="@{/admin/exercicios}"
+               th:classappend="${menu == 'exercicios'} ? 'active'">
+                <i class="bi bi-activity me-2"></i>Exercícios
+            </a>
+            <a class="nav-link" th:href="@{/admin/treinos}"
+               th:classappend="${menu == 'treinos'} ? 'active'">
+                <i class="bi bi-clipboard2-pulse me-2"></i>Treinos
+            </a>
+        </nav>
+    </div>
+</aside>
+</html>

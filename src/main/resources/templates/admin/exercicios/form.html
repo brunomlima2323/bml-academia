@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--/* Formulário único para cadastro (id nulo) e edição (id preenchido) de exercício. */-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout-admin :: layout(~{::title}, ~{::main}, 'exercicios')}">
+<head>
+    <title th:text="${exercicio.novo} ? 'Novo exercício | BML Academias' : 'Editar exercício | BML Academias'">Exercício</title>
+</head>
+<body>
+<main>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/admin/exercicios}">Exercícios</a></li>
+            <li class="breadcrumb-item active" th:text="${exercicio.novo} ? 'Novo' : 'Editar'">Novo</li>
+        </ol>
+    </nav>
+
+    <h1 class="h3 mb-4" th:text="${exercicio.novo} ? 'Novo exercício' : 'Editar exercício'">Novo exercício</h1>
+
+    <form th:action="${exercicio.novo} ? @{/admin/exercicios} : @{/admin/exercicios/{id}(id=${exercicio.id})}"
+          th:object="${exercicio}" method="post" novalidate>
+
+        <div th:replace="~{fragments/formulario :: errosGlobais}"></div>
+
+        <div class="row g-3">
+            <!-- Dados -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-body fw-semibold">
+                        <i class="bi bi-activity me-1"></i> Dados do exercício
+                    </div>
+                    <div class="card-body row g-3">
+                        <div class="col-12" th:insert="~{fragments/formulario :: campo('nome', 'Nome', 'text')}"></div>
+                        <div class="col-md-6" th:insert="~{fragments/formulario :: campoSelect('grupoMuscular', 'Grupo muscular', ${gruposMusculares})}"></div>
+                        <div class="col-md-6" th:insert="~{fragments/formulario :: campoSelect('tipo', 'Tipo de exercício', ${tiposExercicio})}"></div>
+                        <div class="col-12" th:insert="~{fragments/formulario :: campoTexto('descricao', 'Descrição / execução', 5)}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Imagem -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-body fw-semibold">
+                        <i class="bi bi-film me-1"></i> Imagem demonstrativa (GIF)
+                    </div>
+                    <div class="card-body">
+                        <div class="ratio ratio-4x3 bg-body-tertiary rounded overflow-hidden mb-3">
+                            <!--/* "imagemPreview" é calculada no controller (nunca usa um valor inválido) */-->
+                            <img th:replace="~{fragments/imagem-exercicio :: imagem(${imagemPreview}, 'Pré-visualização', '')}">
+                        </div>
+                        <div th:insert="~{fragments/formulario :: campo('imagemUrl', 'Caminho ou URL da imagem', 'text')}"></div>
+                        <div class="form-text">
+                            Ex.: <code>/images/exercicios/supino-reto.gif</code> (arquivo em
+                            <code>static/images/exercicios</code>) ou uma URL <code>https://</code>.
+                            Deixe em branco para usar a imagem padrão.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-bml">
+                <i class="bi bi-check-lg me-1"></i> Salvar
+            </button>
+            <a th:href="@{/admin/exercicios}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

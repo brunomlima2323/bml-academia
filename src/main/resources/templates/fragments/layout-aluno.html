@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!--/*
+    Layout da área do aluno, pensado primeiro para celular (coluna estreita e centralizada,
+    barra de navegação fixa no rodapé, como em apps de treino).
+    Uso: <html th:replace="~{fragments/layout-aluno :: layout(~{::title}, ~{::main}, 'inicio')}">
+    menu: 'inicio', 'treino' ou 'progresso' (item destacado na navegação inferior).
+*/-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(titulo, conteudo, menu)">
+<head th:replace="~{fragments/head :: head(${titulo})}"></head>
+<body class="area-aluno">
+
+<header class="navbar navbar-dark bg-dark sticky-top">
+    <div class="container container-aluno">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" th:href="@{/aluno}">
+            <i class="bi bi-lightning-charge-fill text-warning"></i> BML
+        </a>
+        <div class="d-flex align-items-center gap-3 text-white">
+            <span class="small"><i class="bi bi-person-circle me-1"></i><span sec:authentication="name">aluno</span></span>
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button type="submit" class="btn btn-sm btn-outline-light" title="Sair">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<div class="container container-aluno py-3 conteudo-aluno">
+    <div th:replace="~{fragments/mensagens :: mensagens}"></div>
+    <main th:replace="${conteudo}"></main>
+</div>
+
+<nav class="nav-inferior fixed-bottom bg-white border-top" aria-label="Navegação principal">
+    <div class="container container-aluno d-flex">
+        <a th:href="@{/aluno}" class="nav-inferior-item" th:classappend="${menu == 'inicio'} ? 'ativo'">
+            <i class="bi bi-house-door-fill"></i><span>Início</span>
+        </a>
+        <a th:href="@{/aluno/treino}" class="nav-inferior-item" th:classappend="${menu == 'treino'} ? 'ativo'">
+            <i class="bi bi-lightning-charge-fill"></i><span>Treino de hoje</span>
+        </a>
+        <a th:href="@{/aluno/progresso}" class="nav-inferior-item" th:classappend="${menu == 'progresso'} ? 'ativo'">
+            <i class="bi bi-graph-up-arrow"></i><span>Progresso</span>
+        </a>
+    </div>
+</nav>
+
+<script th:src="@{/webjars/bootstrap/dist/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

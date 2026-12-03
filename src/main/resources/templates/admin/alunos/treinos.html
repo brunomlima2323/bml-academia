@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!--/* Treinos do aluno: sequência (ordem do rodízio) e associação de novos treinos. */-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout-admin :: layout(~{::title}, ~{::main}, 'alunos')}">
+<head>
+    <title th:text="'Treinos de ' + ${aluno.nome} + ' | BML Academias'">Treinos do aluno | BML Academias</title>
+</head>
+<body>
+<main>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/admin/alunos}">Alunos</a></li>
+            <li class="breadcrumb-item active">Treinos</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+        <h1 class="h3 mb-0 me-2" th:text="${aluno.nome}">Aluno</h1>
+        <span class="badge" th:classappend="${aluno.ativo} ? 'text-bg-success' : 'text-bg-secondary'"
+              th:text="${aluno.status.descricao}">Ativo</span>
+        <code class="ms-1" th:text="${aluno.username}">usuario</code>
+    </div>
+
+    <div class="row g-3">
+        <!-- Sequência -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-body fw-semibold">
+                    <i class="bi bi-arrow-repeat me-1"></i> Sequência de treinos
+                </div>
+                <div class="card-body pb-0">
+                    <p class="small text-body-secondary">
+                        O aluno segue esta ordem em rodízio: ao finalizar um treino, o próximo da lista passa
+                        a ser o recomendado; depois do último, volta ao primeiro.
+                    </p>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex align-items-center gap-3" th:each="item, it : ${programacao}">
+                        <span class="text-body-secondary fw-semibold" style="width: 1.75rem" th:text="|${item.ordem}º|">1º</span>
+                        <span class="identificador-treino" th:text="${item.identificador}">A</span>
+                        <div class="flex-grow-1 min-w-0">
+                            <a th:href="@{/admin/treinos/{id}(id=${item.treinoId})}" class="fw-semibold text-decoration-none"
+                               th:text="${item.nome}">Peito e Tríceps</a>
+                            <span class="badge text-bg-secondary ms-1" th:unless="${item.ativo}"
+                                  title="Treinos inativos são ignorados no rodízio">Inativo</span>
+                        </div>
+                        <div class="text-nowrap">
+                            <a th:href="@{/admin/treinos/{id}(id=${item.treinoId})}"
+                               class="btn btn-sm btn-outline-primary" title="Personalizar exercícios deste aluno">
+                                <i class="bi bi-sliders"></i>
+                            </a>
+                            <form th:action="@{/admin/alunos/{a}/treinos/{id}/subir(a=${aluno.id}, id=${item.id})}"
+                                  method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Mover para cima"
+                                        th:disabled="${it.first}"><i class="bi bi-arrow-up"></i></button>
+                            </form>
+                            <form th:action="@{/admin/alunos/{a}/treinos/{id}/descer(a=${aluno.id}, id=${item.id})}"
+                                  method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Mover para baixo"
+                                        th:disabled="${it.last}"><i class="bi bi-arrow-down"></i></button>
+                            </form>
+                            <form th:action="@{/admin/alunos/{a}/treinos/{id}/remover(a=${aluno.id}, id=${item.id})}"
+                                  method="post" class="d-inline"
+                                  th:data-confirm="'Remover o treino ' + ${item.identificador} + ' (' + ${item.nome} + ') deste aluno? As personalizações feitas nele serão perdidas.'">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Remover do aluno">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                    <li class="list-group-item text-center text-body-secondary py-5" th:if="${#lists.isEmpty(programacao)}">
+                        <i class="bi bi-journal-x display-6 d-block mb-2"></i>
+                        Nenhum treino associado a este aluno.
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Associar -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-body fw-semibold">
+                    <i class="bi bi-plus-circle me-1"></i> Associar treino
+                </div>
+                <div class="card-body">
+                    <p class="small text-body-secondary">
+                        O aluno recebe uma <strong>cópia</strong> do modelo. Depois é só clicar em
+                        <i class="bi bi-sliders"></i> para ajustar exercícios e cargas só para ele.
+                    </p>
+                    <form th:action="@{/admin/alunos/{id}/treinos(id=${aluno.id})}" method="post"
+                          th:unless="${#lists.isEmpty(treinosDisponiveis)}">
+                        <label for="treinoId" class="form-label">Modelo</label>
+                        <select id="treinoId" name="treinoId" class="form-select mb-3" required>
+                            <option value="">Selecione...</option>
+                            <option th:each="treino : ${treinosDisponiveis}" th:value="${treino.id}"
+                                    th:text="${treino.titulo}">Treino A — Peito e Tríceps</option>
+                        </select>
+                        <button type="submit" class="btn btn-bml w-100">
+                            <i class="bi bi-plus-lg me-1"></i> Associar
+                        </button>
+                    </form>
+                    <p class="small text-body-secondary mb-0" th:if="${#lists.isEmpty(treinosDisponiveis)}">
+                        Não há outros modelos ativos para associar.
+                        <a th:href="@{/admin/treinos/novo}">Criar um modelo</a>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

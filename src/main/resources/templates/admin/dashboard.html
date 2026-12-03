@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<!--/*
+  Dashboard administrativo: indicadores (cards), pendências e atalhos.
+  Dados: "painel" (DashboardAdminDTO) e "hoje" (data por extenso, já formatada pelo controller).
+*/-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout-admin :: layout(~{::title}, ~{::main}, 'dashboard')}">
+<head>
+    <title>Dashboard | BML Academias</title>
+</head>
+<body>
+<main>
+    <!-- Cabeçalho e atalhos -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-0">Dashboard</h1>
+            <div class="small text-body-secondary" th:text="${hoje}">segunda-feira, 01/01/2026</div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a th:href="@{/admin/alunos/novo}" class="btn btn-bml">
+                <i class="bi bi-person-plus me-1"></i> Novo aluno
+            </a>
+            <a th:href="@{/admin/exercicios/novo}" class="btn btn-outline-secondary">
+                <i class="bi bi-plus-lg me-1"></i> Exercício
+            </a>
+            <a th:href="@{/admin/treinos/novo}" class="btn btn-outline-secondary">
+                <i class="bi bi-plus-lg me-1"></i> Modelo de treino
+            </a>
+        </div>
+    </div>
+
+    <!-- Indicadores -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card card-indicador border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="icone"><i class="bi bi-people"></i></div>
+                    <div>
+                        <div class="text-body-secondary small">Alunos ativos</div>
+                        <div class="fs-4 fw-bold" id="indicador-alunos" th:text="${painel.alunosAtivos}">0</div>
+                        <div class="small text-body-secondary"
+                             th:text="${painel.alunosInativos} + ' inativo(s)'">0 inativo(s)</div>
+                    </div>
+                    <a th:href="@{/admin/alunos(status='ATIVO')}" class="stretched-link"
+                       aria-label="Ver alunos ativos"></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card card-indicador border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="icone"><i class="bi bi-activity"></i></div>
+                    <div>
+                        <div class="text-body-secondary small">Exercícios</div>
+                        <div class="fs-4 fw-bold" id="indicador-exercicios" th:text="${painel.exercicios}">0</div>
+                        <div class="small"
+                             th:classappend="${painel.exerciciosSemImagem > 0} ? 'text-warning-emphasis' : 'text-body-secondary'"
+                             th:text="${painel.exerciciosSemImagem} + ' sem GIF próprio'">0 sem GIF próprio</div>
+                    </div>
+                    <a th:href="@{/admin/exercicios}" class="stretched-link" aria-label="Ver exercícios"></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card card-indicador border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="icone"><i class="bi bi-clipboard2-pulse"></i></div>
+                    <div>
+                        <div class="text-body-secondary small">Modelos de treino ativos</div>
+                        <div class="fs-4 fw-bold" id="indicador-modelos" th:text="${painel.modelosAtivos}">0</div>
+                        <div class="small text-body-secondary">Biblioteca da academia</div>
+                    </div>
+                    <a th:href="@{/admin/treinos(status='ATIVO')}" class="stretched-link"
+                       aria-label="Ver modelos de treino ativos"></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card card-indicador border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="icone"><i class="bi bi-check2-circle"></i></div>
+                    <div>
+                        <div class="text-body-secondary small">Treinos concluídos hoje</div>
+                        <div class="fs-4 fw-bold" id="indicador-concluidos-hoje"
+                             th:text="${painel.treinosConcluidosHoje}">0</div>
+                        <div class="small text-body-secondary"
+                             th:text="${painel.treinosConcluidos7Dias} + ' nos últimos 7 dias'">0 nos últimos 7 dias</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- Pendência: alunos ativos sem treino -->
+        <div class="col-lg-6 col-xxl-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-body d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold"><i class="bi bi-exclamation-circle me-1 text-warning"></i> Alunos sem treino</span>
+                    <span class="badge rounded-pill"
+                          th:classappend="${painel.totalAlunosSemTreino > 0} ? 'text-bg-warning' : 'text-bg-success'"
+                          th:text="${painel.totalAlunosSemTreino}">0</span>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2"
+                        th:each="aluno : ${painel.alunosSemTreino}">
+                        <div class="min-w-0">
+                            <div class="fw-semibold text-truncate" th:text="${aluno.nome}">Aluno</div>
+                            <div class="small text-body-secondary"
+                                 th:text="'Matrícula em ' + ${#temporals.format(aluno.dataMatricula, 'dd/MM/yyyy')}">Matrícula</div>
+                        </div>
+                        <a th:href="@{/admin/alunos/{id}/treinos(id=${aluno.id})}"
+                           class="btn btn-sm btn-outline-primary text-nowrap">
+                            <i class="bi bi-plus-lg"></i> Treinos
+                        </a>
+                    </li>
+                    <li class="list-group-item small text-body-secondary" th:if="${painel.temMaisAlunosSemTreino}"
+                        th:text="'E mais ' + ${painel.totalAlunosSemTreino - painel.alunosSemTreino.size()} + ' aluno(s).'">E mais...</li>
+                    <li class="list-group-item text-center text-body-secondary py-4"
+                        th:if="${#lists.isEmpty(painel.alunosSemTreino)}">
+                        <i class="bi bi-emoji-smile fs-3 d-block mb-1"></i>
+                        Todos os alunos ativos têm treino.
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Matrículas recentes -->
+        <div class="col-lg-6 col-xxl-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-body d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold"><i class="bi bi-person-check me-1"></i> Matrículas recentes</span>
+                    <a th:href="@{/admin/alunos}" class="small">Ver todos</a>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2"
+                        th:each="aluno : ${painel.matriculasRecentes}">
+                        <div class="min-w-0">
+                            <a th:href="@{/admin/alunos/{id}/editar(id=${aluno.id})}"
+                               class="fw-semibold text-decoration-none text-truncate d-block" th:text="${aluno.nome}">Aluno</a>
+                            <div class="small text-body-secondary" th:text="${aluno.username}">login</div>
+                        </div>
+                        <div class="text-end text-nowrap">
+                            <div class="small" th:text="${#temporals.format(aluno.dataMatricula, 'dd/MM/yyyy')}">01/01/2026</div>
+                            <span class="badge" th:classappend="${aluno.ativo} ? 'text-bg-success' : 'text-bg-secondary'"
+                                  th:text="${aluno.status.descricao}">Ativo</span>
+                        </div>
+                    </li>
+                    <li class="list-group-item text-center text-body-secondary py-4"
+                        th:if="${#lists.isEmpty(painel.matriculasRecentes)}">
+                        Nenhum aluno cadastrado ainda.
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Modelos mais usados -->
+        <div class="col-lg-12 col-xxl-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-body d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold"><i class="bi bi-bar-chart me-1"></i> Modelos mais usados</span>
+                    <a th:href="@{/admin/treinos}" class="small">Ver modelos</a>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex align-items-center gap-3" th:each="modelo : ${painel.modelosMaisUsados}">
+                        <span class="identificador-treino" th:text="${modelo.identificador}">A</span>
+                        <a th:href="@{/admin/treinos/{id}(id=${modelo.id})}" class="flex-grow-1 min-w-0 text-truncate text-decoration-none fw-semibold"
+                           th:text="${modelo.nome}">Peito e Tríceps</a>
+                        <span class="small text-body-secondary text-nowrap" th:text="${modelo.alunos} + ' aluno(s)'">1 aluno(s)</span>
+                    </li>
+                    <li class="list-group-item text-center text-body-secondary py-4"
+                        th:if="${#lists.isEmpty(painel.modelosMaisUsados)}">
+                        Nenhum modelo foi associado a alunos ainda.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

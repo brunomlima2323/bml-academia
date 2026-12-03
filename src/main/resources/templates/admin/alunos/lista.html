@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout-admin :: layout(~{::title}, ~{::main}, 'alunos')}">
+<head>
+    <title>Alunos | BML Academias</title>
+</head>
+<body>
+<main>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h1 class="h3 mb-0">Alunos</h1>
+        <a th:href="@{/admin/alunos/novo}" class="btn btn-bml">
+            <i class="bi bi-person-plus me-1"></i> Novo aluno
+        </a>
+    </div>
+
+    <!-- Filtros -->
+    <form th:action="@{/admin/alunos}" method="get" class="card border-0 shadow-sm mb-3">
+        <div class="card-body row g-2 align-items-end">
+            <div class="col-12 col-md-6">
+                <label for="termo" class="form-label small text-body-secondary">Nome ou CPF</label>
+                <input type="search" id="termo" name="termo" th:value="${termo}" class="form-control"
+                       placeholder="Buscar aluno...">
+            </div>
+            <div class="col-8 col-md-3">
+                <label for="status" class="form-label small text-body-secondary">Status</label>
+                <select id="status" name="status" class="form-select">
+                    <option value="">Todos</option>
+                    <option th:each="opcao : ${statusOpcoes}" th:value="${opcao}"
+                            th:text="${opcao.descricao}" th:selected="${opcao == status}">Ativo</option>
+                </select>
+            </div>
+            <div class="col-4 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-secondary flex-grow-1">
+                    <i class="bi bi-search"></i> <span class="d-none d-lg-inline">Filtrar</span>
+                </button>
+                <a th:href="@{/admin/alunos}" class="btn btn-outline-secondary" title="Limpar filtros">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Tabela -->
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Nome</th>
+                    <th>CPF</th>
+                    <th class="d-none d-lg-table-cell">E-mail</th>
+                    <th class="d-none d-md-table-cell">Telefone</th>
+                    <th class="d-none d-xl-table-cell">Matrícula</th>
+                    <th>Usuário</th>
+                    <th>Status</th>
+                    <th class="text-end">Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="aluno : ${pagina.content}">
+                    <td class="fw-semibold" th:text="${aluno.nome}">Nome</td>
+                    <td class="text-nowrap" th:text="${aluno.cpfFormatado} ?: '—'">000.000.000-00</td>
+                    <td class="d-none d-lg-table-cell" th:text="${aluno.email}">email</td>
+                    <td class="d-none d-md-table-cell text-nowrap" th:text="${aluno.telefone}">telefone</td>
+                    <td class="d-none d-xl-table-cell"
+                        th:text="${#temporals.format(aluno.dataMatricula, 'dd/MM/yyyy')}">01/01/2026</td>
+                    <td><code th:text="${aluno.username}">usuario</code></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${aluno.ativo} ? 'text-bg-success' : 'text-bg-secondary'"
+                              th:text="${aluno.status.descricao}">Ativo</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/admin/alunos/{id}/treinos(id=${aluno.id})}"
+                           class="btn btn-sm btn-outline-secondary" title="Treinos do aluno">
+                            <i class="bi bi-journal-text"></i>
+                        </a>
+                        <a th:href="@{/admin/alunos/{id}/editar(id=${aluno.id})}"
+                           class="btn btn-sm btn-outline-primary" title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a th:href="@{/admin/alunos/{id}/senha(id=${aluno.id})}"
+                           class="btn btn-sm btn-outline-secondary" title="Redefinir senha">
+                            <i class="bi bi-key"></i>
+                        </a>
+                        <form th:if="${aluno.ativo}" th:action="@{/admin/alunos/{id}/desativar(id=${aluno.id})}"
+                              method="post" class="d-inline"
+                              th:data-confirm="|Desativar ${aluno.nome}? O acesso ao sistema será bloqueado.|">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Desativar">
+                                <i class="bi bi-person-slash"></i>
+                            </button>
+                        </form>
+                        <form th:unless="${aluno.ativo}" th:action="@{/admin/alunos/{id}/ativar(id=${aluno.id})}"
+                              method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-success" title="Ativar">
+                                <i class="bi bi-person-check"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${pagina.empty}">
+                    <td colspan="8" class="text-center text-body-secondary py-5">
+                        <i class="bi bi-people display-6 d-block mb-2"></i>
+                        Nenhum aluno encontrado.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <nav th:replace="~{fragments/paginacao :: paginacao(${pagina}, @{/admin/alunos(termo=${termo}, status=${status})})}"></nav>
+</main>
+</body>
+</html>

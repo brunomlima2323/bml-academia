@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout-admin :: layout(~{::title}, ~{::main}, 'treinos')}">
+<head>
+    <title>Treinos | BML Academias</title>
+</head>
+<body>
+<main>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Modelos de treino</h1>
+            <p class="text-body-secondary small mb-0">
+                Treinos base da academia. Ao associar um modelo a um aluno, ele recebe uma cópia que pode ser personalizada.
+            </p>
+        </div>
+        <a th:href="@{/admin/treinos/novo}" class="btn btn-bml">
+            <i class="bi bi-plus-lg me-1"></i> Novo treino
+        </a>
+    </div>
+
+    <!-- Filtros -->
+    <form th:action="@{/admin/treinos}" method="get" class="card border-0 shadow-sm mb-3">
+        <div class="card-body row g-2 align-items-end">
+            <div class="col-12 col-md-6">
+                <label for="termo" class="form-label small text-body-secondary">Nome ou identificação</label>
+                <input type="search" id="termo" name="termo" th:value="${termo}" class="form-control"
+                       placeholder="Ex.: Pernas ou B">
+            </div>
+            <div class="col-8 col-md-3">
+                <label for="status" class="form-label small text-body-secondary">Status</label>
+                <select id="status" name="status" class="form-select">
+                    <option value="">Todos</option>
+                    <option th:each="opcao : ${statusOpcoes}" th:value="${opcao}"
+                            th:text="${opcao.descricao}" th:selected="${opcao == status}">Ativo</option>
+                </select>
+            </div>
+            <div class="col-4 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-secondary flex-grow-1">
+                    <i class="bi bi-search"></i> <span class="d-none d-lg-inline">Filtrar</span>
+                </button>
+                <a th:href="@{/admin/treinos}" class="btn btn-outline-secondary" title="Limpar filtros">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Tabela -->
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th style="width: 4rem"></th>
+                    <th>Treino</th>
+                    <th class="text-center">Exercícios</th>
+                    <th class="text-center d-none d-md-table-cell" title="Alunos que receberam uma cópia deste modelo">Alunos</th>
+                    <th class="d-none d-lg-table-cell">Criado em</th>
+                    <th>Status</th>
+                    <th class="text-end">Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="treino : ${pagina.content}">
+                    <td><span class="identificador-treino" th:text="${treino.identificador}">A</span></td>
+                    <td>
+                        <a th:href="@{/admin/treinos/{id}(id=${treino.id})}" class="fw-semibold text-decoration-none"
+                           th:text="${treino.nome}">Peito e Tríceps</a>
+                        <div class="small text-body-secondary text-truncate" style="max-width: 28rem"
+                             th:if="${treino.descricao}" th:text="${treino.descricao}">Descrição</div>
+                    </td>
+                    <td class="text-center" th:text="${treino.quantidadeExercicios}">4</td>
+                    <td class="text-center d-none d-md-table-cell" th:text="${treino.quantidadeAlunos}">1</td>
+                    <td class="d-none d-lg-table-cell"
+                        th:text="${#temporals.format(treino.dataCriacao, 'dd/MM/yyyy')}">01/01/2026</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${treino.ativo} ? 'text-bg-success' : 'text-bg-secondary'"
+                              th:text="${treino.status.descricao}">Ativo</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/admin/treinos/{id}(id=${treino.id})}"
+                           class="btn btn-sm btn-outline-secondary" title="Exercícios do treino">
+                            <i class="bi bi-list-ol"></i>
+                        </a>
+                        <a th:href="@{/admin/treinos/{id}/editar(id=${treino.id})}"
+                           class="btn btn-sm btn-outline-primary" title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form th:action="@{/admin/treinos/{id}/excluir(id=${treino.id})}" method="post" class="d-inline"
+                              th:data-confirm="'Excluir o modelo ' + ${treino.nome} + '? Os alunos que já o receberam continuam com as suas cópias.'">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${pagina.empty}">
+                    <td colspan="7" class="text-center text-body-secondary py-5">
+                        <i class="bi bi-journal-text display-6 d-block mb-2"></i>
+                        Nenhum treino encontrado.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <nav th:replace="~{fragments/paginacao :: paginacao(${pagina}, @{/admin/treinos(termo=${termo}, status=${status})})}"></nav>
+</main>
+</body>
+</html>

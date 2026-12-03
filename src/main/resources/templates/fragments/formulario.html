@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+    Campos de formulário reutilizáveis (Bootstrap + validação).
+    Devem ser inseridos DENTRO de um <form th:object="...">, normalmente com th:insert
+    em uma coluna do grid:
+        <div class="col-md-6" th:insert="~{fragments/formulario :: campo('email', 'E-mail', 'email')}"></div>
+*/-->
+
+<!--/* Campo comum ligado ao objeto do formulário. Exibe apenas o primeiro erro do campo. */-->
+<th:block th:fragment="campo(nome, rotulo, tipo)">
+    <label th:for="${nome}" class="form-label" th:text="${rotulo}">Campo</label>
+    <input th:type="${tipo}" th:field="*{__${nome}__}" class="form-control" th:errorclass="is-invalid">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors(nome)}"
+         th:text="${#fields.errors(nome)[0]}">Erro</div>
+</th:block>
+
+<!--/* Texto longo (textarea). */-->
+<th:block th:fragment="campoTexto(nome, rotulo, linhas)">
+    <label th:for="${nome}" class="form-label" th:text="${rotulo}">Campo</label>
+    <textarea th:field="*{__${nome}__}" th:rows="${linhas}" class="form-control"
+              th:errorclass="is-invalid"></textarea>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors(nome)}"
+         th:text="${#fields.errors(nome)[0]}">Erro</div>
+</th:block>
+
+<!--/*
+    Seleção de um enum. Cada opção usa name() como valor e getDescricao() como texto.
+*/-->
+<th:block th:fragment="campoSelect(nome, rotulo, opcoes)">
+    <label th:for="${nome}" class="form-label" th:text="${rotulo}">Campo</label>
+    <select th:field="*{__${nome}__}" class="form-select" th:errorclass="is-invalid">
+        <option value="">Selecione...</option>
+        <option th:each="opcao : ${opcoes}" th:value="${opcao.name()}" th:text="${opcao.descricao}">Opção</option>
+    </select>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors(nome)}"
+         th:text="${#fields.errors(nome)[0]}">Erro</div>
+</th:block>
+
+<!--/*
+    Campo de senha: NÃO usa th:field para nunca devolver a senha digitada ao navegador.
+    "erroExtra" permite exibir também um erro de outra propriedade (ex.: senhaConfirmada).
+*/-->
+<th:block th:fragment="campoSenha(nome, rotulo, erroExtra)"
+          th:with="comErro=${#fields.hasErrors(nome) or (erroExtra != null and #fields.hasErrors(erroExtra))}">
+    <label th:for="${nome}" class="form-label" th:text="${rotulo}">Senha</label>
+    <input type="password" th:id="${nome}" th:name="${nome}" class="form-control"
+           th:classappend="${comErro} ? 'is-invalid'" autocomplete="new-password">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors(nome)}"
+         th:text="${#fields.errors(nome)[0]}">Erro</div>
+    <div class="invalid-feedback" th:if="${erroExtra != null and #fields.hasErrors(erroExtra)}"
+         th:text="${#fields.errors(erroExtra)[0]}">Erro</div>
+</th:block>
+
+<!--/* Erros globais do formulário (não ligados a um campo específico). */-->
+<div th:fragment="errosGlobais" th:if="${#fields.hasGlobalErrors()}"
+     class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <div><p class="mb-0" th:each="erro : ${#fields.globalErrors()}" th:text="${erro}">Erro</p></div>
+</div>
+
+</html>

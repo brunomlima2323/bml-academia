@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!--/* Barra superior do admin: botão do menu (mobile), usuário logado e logout. */-->
+<header th:fragment="header" class="navbar bg-body border-bottom px-3 sticky-top">
+    <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-secondary d-lg-none" type="button"
+                data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar"
+                aria-label="Abrir menu">
+            <i class="bi bi-list"></i>
+        </button>
+        <span class="fw-semibold">Painel Administrativo</span>
+    </div>
+
+    <div class="dropdown" sec:authorize="isAuthenticated()">
+        <button class="btn btn-link text-body text-decoration-none dropdown-toggle d-flex align-items-center gap-2"
+                type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person-circle fs-5"></i>
+            <span sec:authentication="name">admin</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li>
+                <!-- Logout via POST para exigir o token CSRF -->
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="dropdown-item">
+                        <i class="bi bi-box-arrow-right me-2"></i>Sair
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</header>
+</html>
