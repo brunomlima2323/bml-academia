@@ -25,6 +25,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -276,6 +277,76 @@ class AlunoPainelControllerTest {
 
         mockMvc.perform(get("/aluno/treinos/{id}", treinoA().getId()))
                 .andExpect(redirectedUrl("/aluno/treino")); // A voltou a ser o treino de hoje
+    }
+
+    // ------------------------------------------------------------------ carga ajustada pelo aluno
+
+    @Test
+    @DisplayName("Aluno ajusta a própria carga: muda só a cópia dele, não o modelo")
+    void ajustarCarga() throws Exception {
+        Treino a = treinoA();
+        Serie serie = primeiraSerie(a);
+        BigDecimal pesoDoModelo = primeiraSerie(a.getOrigem()).getPesoSugerido();
+
+        mockMvc.perform(post("/aluno/treino/series/{id}/carga", serie.getId()).with(csrf()).param("carga", "32.5"))
+                .andExpect(redirectedUrl("/aluno/treino#serie-" + serie.getId()))
+                .andExpect(flash().attribute("sucesso", "Carga atualizada."));
+
+        assertThat(serieRepository.findById(serie.getId()).orElseThrow().getPesoSugerido())
+                .isEqualByComparingTo("32.5");
+        assertThat(primeiraSerie(a.getOrigem()).getPesoSugerido()).isEqualTo(pesoDoModelo);
+        mockMvc.perform(get("/aluno/treino")).andExpect(content().string(containsString("32,5 kg")));
+    }
+
+    @Test
+    @DisplayName("Exercício já marcado hoje: o registro do dia acompanha a nova carga")
+    void ajustarCargaDeExercicioMarcado() throws Exception {
+        Serie serie = primeiraSerie(treinoA());
+        alternar(serie);
+
+        mockMvc.perform(post("/aluno/treino/series/{id}/carga", serie.getId()).with(csrf()).param("carga", "40"))
+                .andExpect(status().is3xxRedirection());
+
+        ExecucaoExercicio feito = execucaoExercicioRepository
+                .findByExecucaoIdAndSerieId(sessaoEmAndamento().getId(), serie.getId()).orElseThrow();
+        assertThat(feito.getPesoSugerido()).isEqualByComparingTo("40");
+    }
+
+    @Test
+    @DisplayName("Carga de outro treino da sequência volta para a consulta desse treino; vazio remove a carga")
+    void ajustarCargaDeOutroTreino() throws Exception {
+        Treino b = programacaoRepository.listarPorAluno(alunoDemo().getId()).get(1).getTreino();
+        Serie serie = primeiraSerie(b);
+
+        mockMvc.perform(post("/aluno/treino/series/{id}/carga", serie.getId()).with(csrf()).param("carga", ""))
+                .andExpect(redirectedUrl("/aluno/treinos/" + b.getId() + "#serie-" + serie.getId()));
+
+        assertThat(serieRepository.findById(serie.getId()).orElseThrow().getPesoSugerido()).isNull();
+    }
+
+    @Test
+    @DisplayName("Carga negativa, acima do limite ou com 3 casas decimais é recusada")
+    void cargaInvalida() throws Exception {
+        Serie serie = primeiraSerie(treinoA());
+        BigDecimal antes = serie.getPesoSugerido();
+
+        for (String invalida : List.of("-5", "10000", "20.125")) {
+            mockMvc.perform(post("/aluno/treino/series/{id}/carga", serie.getId()).with(csrf()).param("carga", invalida))
+                    .andExpect(redirectedUrl("/aluno/treino#serie-" + serie.getId()))
+                    .andExpect(flash().attributeExists("erro"));
+        }
+        assertThat(serieRepository.findById(serie.getId()).orElseThrow().getPesoSugerido()).isEqualTo(antes);
+    }
+
+    @Test
+    @DisplayName("Aluno não altera a carga de um modelo da academia (404)")
+    void cargaDeModeloNaoPode() throws Exception {
+        Serie doModelo = primeiraSerie(treinoA().getOrigem());
+        BigDecimal antes = doModelo.getPesoSugerido();
+
+        mockMvc.perform(post("/aluno/treino/series/{id}/carga", doModelo.getId()).with(csrf()).param("carga", "99"))
+                .andExpect(status().isNotFound());
+        assertThat(serieRepository.findById(doModelo.getId()).orElseThrow().getPesoSugerido()).isEqualTo(antes);
     }
 
     // ------------------------------------------------------------------ apoio

@@ -50,7 +50,8 @@ public class ExecucaoExercicio {
     @Column(nullable = false, updatable = false)
     private int repeticoes;
 
-    @Column(name = "peso_sugerido", precision = 6, scale = 2, updatable = false)
+    /** Única parte da foto que pode mudar: o aluno corrige a carga do exercício que já marcou hoje. */
+    @Column(name = "peso_sugerido", precision = 6, scale = 2)
     private BigDecimal pesoSugerido;
 
     @Column(name = "concluido_em", nullable = false, updatable = false)
@@ -68,6 +69,11 @@ public class ExecucaoExercicio {
         this.repeticoes = serie.getRepeticoes();
         this.pesoSugerido = serie.getPesoSugerido();
         this.concluidoEm = concluidoEm;
+    }
+
+    /** O aluno ajustou a carga com o exercício já marcado: o histórico de hoje fica com a carga usada. */
+    public void corrigirPeso(BigDecimal pesoSugerido) {
+        this.pesoSugerido = pesoSugerido;
     }
 
     /** A série foi removida do treino: o registro continua com a foto da prescrição. */

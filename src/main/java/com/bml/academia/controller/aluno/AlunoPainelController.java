@@ -1,5 +1,6 @@
 package com.bml.academia.controller.aluno;
 
+import com.bml.academia.dto.CargaAjustadaDTO;
 import com.bml.academia.dto.TreinoDoAlunoDTO;
 import com.bml.academia.exception.RegraNegocioException;
 import com.bml.academia.service.AreaAlunoService;
@@ -9,8 +10,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
 import java.security.Principal;
 
 /**
@@ -61,6 +64,25 @@ public class AlunoPainelController {
             redirect.addFlashAttribute("erro", ex.getMessage());
         }
         return "redirect:/aluno/treino#serie-" + serieId;
+    }
+
+    /**
+     * O aluno ajusta a própria carga de um exercício (campo vazio = sem carga)
+     * e volta para o mesmo exercício, na tela de hoje ou na consulta do treino.
+     */
+    @PostMapping("/treino/series/{serieId}/carga")
+    public String ajustarCarga(@PathVariable Long serieId,
+                               @RequestParam(required = false) BigDecimal carga,
+                               Principal principal, RedirectAttributes redirect) {
+        try {
+            CargaAjustadaDTO ajuste = areaAlunoService.ajustarCarga(principal.getName(), serieId, carga);
+            redirect.addFlashAttribute("sucesso", "Carga atualizada.");
+            String tela = ajuste.treinoAtual() ? "/aluno/treino" : "/aluno/treinos/" + ajuste.treinoId();
+            return "redirect:" + tela + "#serie-" + serieId;
+        } catch (RegraNegocioException ex) {
+            redirect.addFlashAttribute("erro", ex.getMessage());
+            return "redirect:/aluno/treino#serie-" + serieId;
+        }
     }
 
     /** Finaliza o treino de hoje; o rodízio avança e o aluno volta ao painel com o próximo treino. */

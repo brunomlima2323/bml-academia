@@ -138,7 +138,10 @@ Variáveis do perfil `prod`:
   a sequência de treinos.
 - **Treino de hoje:** exercícios com GIF, séries × repetições, carga, descanso, observações do instrutor e
   "Como executar". Cada exercício é marcado (ou desmarcado) como feito. Ao final, **Finalizar treino**.
-- **Consulta:** qualquer treino da sequência pode ser consultado (somente leitura).
+- **Ajustar minha carga:** em cada exercício, o aluno altera a própria carga (ou a deixa em branco). Muda só a
+  cópia do treino dele, nunca o modelo nem os outros alunos. Se o exercício já foi marcado hoje, o registro do
+  dia fica com a nova carga.
+- **Consulta:** qualquer treino da sequência pode ser consultado; ali só a carga pode ser ajustada.
 - **Progresso:** treinos no total, no mês, semanas seguidas com treino, gráfico de treinos por semana
   (últimas 8 semanas) e histórico paginado. Cada treino finalizado tem uma tela de detalhe.
 - **Alterar minha senha:** ícone de chave no topo da tela, pedindo a senha atual. Se o aluno esquecer a senha,
@@ -281,7 +284,7 @@ criados antes do perfil INSTRUTOR, converte a coluna `USUARIO.PERFIL` de ENUM pa
 mvn test
 ```
 
-São 179 testes, rodando num banco H2 em memória (perfil `test`) e sem afetar a pasta `data/`:
+São 184 testes, rodando num banco H2 em memória (perfil `test`) e sem afetar a pasta `data/`:
 
 - **Unitários (Mockito):** regras dos services (alunos, equipe, exercícios, treinos, séries, entrega de modelos,
   rodízio de treinos, cálculo de progresso, criação do administrador, troca de senha).

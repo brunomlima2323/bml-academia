@@ -1,5 +1,6 @@
 package com.bml.academia.service;
 
+import com.bml.academia.dto.CargaAjustadaDTO;
 import com.bml.academia.dto.ExercicioDoTreinoDTO;
 import com.bml.academia.dto.PainelAlunoDTO;
 import com.bml.academia.dto.SequenciaItemDTO;
@@ -23,6 +24,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -43,6 +46,8 @@ import java.util.Set;
 @Service
 @Transactional(readOnly = true)
 public class AreaAlunoService {
+
+    private static final BigDecimal CARGA_MAXIMA = new BigDecimal("9999.99");
 
     private final AlunoRepository alunoRepository;
     private final ProgramacaoTreinoRepository programacaoRepository;
@@ -149,6 +154,37 @@ public class AreaAlunoService {
     }
 
     /**
+     * O aluno ajusta a própria carga de um exercício. Vale para qualquer treino da sequência dele;
+     * como cada aluno tem a sua cópia do treino, o modelo e os outros alunos não mudam.
+     * Se o exercício já estiver marcado no treino em andamento, o registro de hoje acompanha a nova carga.
+     *
+     * @param carga em kg; nula remove a carga (peso corporal, cardio...)
+     * @return treino do exercício e se ele é o de hoje (para voltar à tela certa)
+     */
+    @Transactional
+    public CargaAjustadaDTO ajustarCarga(String username, Long serieId, BigDecimal carga) {
+        validarCarga(carga);
+        Aluno aluno = buscarAluno(username);
+        Serie serie = serieRepository.findById(serieId)
+                .filter(s -> s.getTreino().getAluno() != null
+                        && s.getTreino().getAluno().getId().equals(aluno.getId()))
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Exercício não encontrado."));
+
+        BigDecimal normalizada = carga == null ? null : carga.setScale(2, RoundingMode.UNNECESSARY);
+        serie.ajustarPeso(normalizada);
+
+        sessaoEmAndamento(aluno, serie.getTreino())
+                .flatMap(execucao -> execucaoExercicioRepository.findByExecucaoIdAndSerieId(execucao.getId(), serieId))
+                .ifPresent(feito -> feito.corrigirPeso(normalizada));
+
+        Long treinoId = serie.getTreino().getId();
+        boolean atual = proximoTreinoService.treinoAtual(aluno.getId())
+                .map(t -> t.getId().equals(treinoId))
+                .orElse(false);
+        return new CargaAjustadaDTO(treinoId, atual);
+    }
+
+    /**
      * Finaliza o treino de hoje: grava a conclusão e, com isso, o rodízio avança para o próximo.
      * Exige pelo menos um exercício marcado (sem marcação não existe sessão em andamento).
      */
@@ -210,6 +246,22 @@ public class AreaAlunoService {
             throw new AccessDeniedException("Aluno inativo.");
         }
         return aluno;
+    }
+
+    /** Mesmos limites da prescrição feita pela equipe (coluna com 4 dígitos inteiros e 2 decimais). */
+    private static void validarCarga(BigDecimal carga) {
+        if (carga == null) {
+            return;
+        }
+        if (carga.signum() < 0) {
+            throw new RegraNegocioException("A carga não pode ser negativa.");
+        }
+        if (carga.compareTo(CARGA_MAXIMA) > 0) {
+            throw new RegraNegocioException("Informe uma carga de até 9999,99 kg.");
+        }
+        if (carga.stripTrailingZeros().scale() > 2) {
+            throw new RegraNegocioException("Use no máximo 2 casas decimais na carga.");
+        }
     }
 
     /** "Maria da Silva" → "Maria". */

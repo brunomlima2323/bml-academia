@@ -107,6 +107,26 @@
                     </div>
                 </div>
 
+                <!-- O aluno ajusta a própria carga (só na cópia do treino dele) -->
+                <details class="small mb-2 ajuste-carga">
+                    <summary class="text-body-secondary">
+                        <i class="bi bi-sliders me-1"></i>Ajustar minha carga
+                    </summary>
+                    <form th:action="@{/aluno/treino/series/{id}/carga(id=${s.id})}" method="post"
+                          class="d-flex gap-2 mt-2">
+                        <div class="input-group">
+                            <input type="number" name="carga" class="form-control"
+                                   th:id="|carga-${s.id}|"
+                                   th:value="${s.pesoSugerido != null} ? ${s.pesoSugerido.stripTrailingZeros().toPlainString()} : ''"
+                                   min="0" max="9999.99" step="0.01" inputmode="decimal"
+                                   placeholder="Sem carga" aria-label="Carga em kg">
+                            <span class="input-group-text">kg</span>
+                        </div>
+                        <button type="submit" class="btn btn-outline-dark text-nowrap">Salvar</button>
+                    </form>
+                    <div class="form-text">Deixe em branco para exercícios sem carga.</div>
+                </details>
+
                 <div th:if="${s.observacoes}" class="small mb-2">
                     <i class="bi bi-chat-left-text text-body-secondary me-1"></i>
                     <span th:text="${s.observacoes}">Observação do instrutor</span>

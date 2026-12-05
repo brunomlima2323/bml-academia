@@ -79,6 +79,11 @@ public class Serie implements Ordenavel {
         this.observacoes = observacoes;
     }
 
+    /** Carga ajustada pelo próprio aluno (só nas cópias de treino dele). Nula = sem carga. */
+    public void ajustarPeso(BigDecimal pesoSugerido) {
+        this.pesoSugerido = pesoSugerido;
+    }
+
     /** Cópia desta série (mesmos valores e posição) para outro treino. */
     public Serie copiarPara(Treino destino) {
         return new Serie(destino, exercicio, series, repeticoes, pesoSugerido, descansoSegundos, observacoes, ordem);
