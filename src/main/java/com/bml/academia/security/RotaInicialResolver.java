@@ -20,7 +20,8 @@ public class RotaInicialResolver {
         if (authentication == null) {
             return ROTA_LOGIN;
         }
-        if (possuiPerfil(authentication, Perfil.ADMIN)) {
+        // Administrador e instrutor usam a mesma área da equipe
+        if (possuiPerfil(authentication, Perfil.ADMIN) || possuiPerfil(authentication, Perfil.INSTRUTOR)) {
             return ROTA_ADMIN;
         }
         if (possuiPerfil(authentication, Perfil.ALUNO)) {

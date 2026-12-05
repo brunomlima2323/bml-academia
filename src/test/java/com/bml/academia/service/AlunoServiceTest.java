@@ -10,6 +10,7 @@ import com.bml.academia.exception.RegraNegocioException;
 import com.bml.academia.mapper.AlunoMapper;
 import com.bml.academia.repository.AlunoRepository;
 import com.bml.academia.repository.UsuarioRepository;
+import com.bml.academia.security.SessoesUsuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -49,7 +51,8 @@ class AlunoServiceTest {
 
     @BeforeEach
     void setUp() {
-        alunoService = new AlunoService(alunoRepository, usuarioRepository, passwordEncoder, new AlunoMapper());
+        alunoService = new AlunoService(alunoRepository, usuarioRepository, passwordEncoder, new AlunoMapper(),
+                new SessoesUsuario(new SessionRegistryImpl()));
     }
 
     // ------------------------------------------------------------------ cadastro

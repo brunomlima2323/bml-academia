@@ -11,6 +11,7 @@ import com.bml.academia.exception.RegraNegocioException;
 import com.bml.academia.mapper.AlunoMapper;
 import com.bml.academia.repository.AlunoRepository;
 import com.bml.academia.repository.UsuarioRepository;
+import com.bml.academia.security.SessoesUsuario;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,15 +32,18 @@ public class AlunoService {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final AlunoMapper alunoMapper;
+    private final SessoesUsuario sessoesUsuario;
 
     public AlunoService(AlunoRepository alunoRepository,
                         UsuarioRepository usuarioRepository,
                         PasswordEncoder passwordEncoder,
-                        AlunoMapper alunoMapper) {
+                        AlunoMapper alunoMapper,
+                        SessoesUsuario sessoesUsuario) {
         this.alunoRepository = alunoRepository;
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.alunoMapper = alunoMapper;
+        this.sessoesUsuario = sessoesUsuario;
     }
 
     // ------------------------------------------------------------------ consultas
@@ -97,7 +101,12 @@ public class AlunoService {
 
         aluno.atualizarDados(form.getNome().trim(), cpf, form.getDataNascimento(), email,
                 form.getTelefone().trim(), form.getDataMatricula());
-        aluno.getUsuario().setUsername(username);
+        String usernameAnterior = aluno.getUsuario().getUsername();
+        if (!usernameAnterior.equals(username)) {
+            aluno.getUsuario().setUsername(username);
+            // A sessão aberta ainda carrega o login antigo: o aluno entra de novo com o novo
+            sessoesUsuario.encerrar(usernameAnterior);
+        }
         // Entidades gerenciadas: o Hibernate grava as alterações no commit (dirty checking)
     }
 
@@ -109,12 +118,17 @@ public class AlunoService {
     /** Desativa o aluno e bloqueia o login. Os dados e o histórico são mantidos. */
     @Transactional
     public void desativar(Long id) {
-        buscarComUsuario(id).desativar();
+        Aluno aluno = buscarComUsuario(id);
+        aluno.desativar();
+        sessoesUsuario.encerrar(aluno.getUsuario().getUsername());
     }
 
+    /** Redefine a senha e derruba as sessões abertas (quem estava logado precisa da senha nova). */
     @Transactional
     public void redefinirSenha(Long id, String novaSenha) {
-        buscarComUsuario(id).getUsuario().alterarSenha(passwordEncoder.encode(novaSenha));
+        Usuario usuario = buscarComUsuario(id).getUsuario();
+        usuario.alterarSenha(passwordEncoder.encode(novaSenha));
+        sessoesUsuario.encerrar(usuario.getUsername());
     }
 
     // ------------------------------------------------------------------ apoio

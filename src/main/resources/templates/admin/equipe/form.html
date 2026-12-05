@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!--/* Formulário único para cadastro (id nulo) e edição (id preenchido) de administrador ou instrutor. */-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout-admin :: layout(~{::title}, ~{::main}, 'equipe')}">
+<head>
+    <title th:text="${membro.novo} ? 'Novo membro da equipe | BML Academias' : 'Editar membro da equipe | BML Academias'">Equipe</title>
+</head>
+<body>
+<main>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/admin/equipe}">Equipe</a></li>
+            <li class="breadcrumb-item active" th:text="${membro.novo} ? 'Novo' : 'Editar'">Novo</li>
+        </ol>
+    </nav>
+
+    <h1 class="h3 mb-4" th:text="${membro.novo} ? 'Novo membro da equipe' : 'Editar membro da equipe'">Novo membro</h1>
+
+    <form th:action="${membro.novo} ? @{/admin/equipe} : @{/admin/equipe/{id}(id=${membro.id})}"
+          th:object="${membro}" method="post" novalidate style="max-width: 720px">
+
+        <div th:replace="~{fragments/formulario :: errosGlobais}"></div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body row g-3">
+                <div class="col-12" th:insert="~{fragments/formulario :: campo('nome', 'Nome', 'text')}"></div>
+                <div class="col-md-6" th:insert="~{fragments/formulario :: campo('username', 'Usuário', 'text')}"></div>
+                <div class="col-md-6" th:insert="~{fragments/formulario :: campoSelect('perfil', 'Perfil', ${perfisEquipe})}"></div>
+
+                <th:block th:if="*{novo}">
+                    <div class="col-md-6" th:insert="~{fragments/formulario :: campoSenha('senha', 'Senha', null)}"></div>
+                    <div class="col-md-6" th:insert="~{fragments/formulario :: campoSenha('confirmacaoSenha', 'Confirmar senha', 'senhaConfirmada')}"></div>
+                </th:block>
+
+                <div class="col-12">
+                    <p class="text-body-secondary small mb-0">
+                        <i class="bi bi-info-circle"></i>
+                        Administrador: acesso total, inclusive à equipe. Instrutor: alunos, exercícios e treinos.
+                        <th:block th:unless="*{novo}">
+                            Mudar o perfil ou o usuário encerra as sessões abertas da pessoa.
+                        </th:block>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-bml">
+                <i class="bi bi-check-lg me-1"></i> Salvar
+            </button>
+            <a th:href="@{/admin/equipe}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

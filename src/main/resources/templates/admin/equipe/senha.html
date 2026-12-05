@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout-admin :: layout(~{::title}, ~{::main}, 'equipe')}">
+<head>
+    <title>Redefinir senha | BML Academias</title>
+</head>
+<body>
+<main>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/admin/equipe}">Equipe</a></li>
+            <li class="breadcrumb-item active">Redefinir senha</li>
+        </ol>
+    </nav>
+
+    <h1 class="h3 mb-1">Redefinir senha</h1>
+    <p class="text-body-secondary mb-4">
+        <span th:text="${membro.nome}">Nome</span> &middot;
+        <span th:text="${membro.perfil.descricao}">Instrutor</span> &middot;
+        usuário <code th:text="${membro.username}">usuario</code>
+    </p>
+
+    <form th:action="@{/admin/equipe/{id}/senha(id=${membro.id})}" th:object="${senhaForm}"
+          method="post" novalidate class="card border-0 shadow-sm" style="max-width: 560px">
+        <div class="card-body row g-3">
+            <div class="col-12" th:insert="~{fragments/formulario :: campoSenha('novaSenha', 'Nova senha', null)}"></div>
+            <div class="col-12" th:insert="~{fragments/formulario :: campoSenha('confirmacaoSenha', 'Confirmar nova senha', 'senhaConfirmada')}"></div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-bml">
+                    <i class="bi bi-key me-1"></i> Redefinir
+                </button>
+                <a th:href="@{/admin/equipe}" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </div>
+    </form>
+</main>
+</body>
+</html>

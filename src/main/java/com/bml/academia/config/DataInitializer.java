@@ -20,6 +20,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,19 +30,21 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Carga inicial de dados para desenvolvimento e testes.
+ * Dados de demonstração (aluno "aluno"/"aluno123", instrutor "instrutor"/"instrutor123",
+ * exercícios e modelos A, B e C).
+ * Roda SOMENTE nos profiles "dev" e "test": em produção o sistema começa vazio, só com o administrador
+ * (ver {@link AdministradorInicializador}).
  * É idempotente: só cria o que ainda não existe, então pode rodar a cada inicialização.
- *
- * ATENÇÃO: as credenciais abaixo são exclusivamente para desenvolvimento
- * e devem ser alteradas (ou esta carga desativada) em produção.
  */
 @Component
+@Profile({"dev", "test"})
+@Order(2)
 public class DataInitializer implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataInitializer.class);
 
-    private static final String USERNAME_ADMIN = "admin";
     private static final String USERNAME_ALUNO_DEMO = "aluno";
+    private static final String USERNAME_INSTRUTOR_DEMO = "instrutor";
 
     private final UsuarioRepository usuarioRepository;
     private final AlunoRepository alunoRepository;
@@ -72,19 +76,22 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        criarAdministrador();
         criarAlunoDemonstracao();
+        criarInstrutorDemonstracao();
         criarExercicios();
         criarTreinos();
         programarTreinosAlunoDemonstracao();
     }
 
-    private void criarAdministrador() {
-        if (usuarioRepository.existsByUsername(USERNAME_ADMIN)) {
+    private void criarInstrutorDemonstracao() {
+        if (usuarioRepository.existsByUsername(USERNAME_INSTRUTOR_DEMO)) {
             return;
         }
-        usuarioRepository.save(new Usuario(USERNAME_ADMIN, passwordEncoder.encode("admin123"), Perfil.ADMIN));
-        log.warn("Usuário de desenvolvimento criado: '{}' (ADMIN). Altere a senha em produção!", USERNAME_ADMIN);
+        Usuario instrutor = new Usuario(USERNAME_INSTRUTOR_DEMO, passwordEncoder.encode("instrutor123"),
+                Perfil.INSTRUTOR);
+        instrutor.setNome("Instrutor Demonstração");
+        usuarioRepository.save(instrutor);
+        log.warn("Instrutor de demonstração criado com o usuário '{}'.", USERNAME_INSTRUTOR_DEMO);
     }
 
     /**

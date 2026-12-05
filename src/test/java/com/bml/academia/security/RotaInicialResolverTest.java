@@ -19,6 +19,12 @@ class RotaInicialResolverTest {
     }
 
     @Test
+    void instrutorVaiParaPainelDaEquipe() {
+        var auth = new TestingAuthenticationToken("instrutor", null, "ROLE_INSTRUTOR");
+        assertThat(resolver.resolver(auth)).isEqualTo("/admin");
+    }
+
+    @Test
     void alunoVaiParaPainelAluno() {
         var auth = new TestingAuthenticationToken("aluno", null, "ROLE_ALUNO");
         assertThat(resolver.resolver(auth)).isEqualTo("/aluno");

@@ -40,12 +40,14 @@
 <!--/*
     Campo de senha: NÃO usa th:field para nunca devolver a senha digitada ao navegador.
     "erroExtra" permite exibir também um erro de outra propriedade (ex.: senhaConfirmada).
+    O campo "senhaAtual" recebe autocomplete=current-password (o gerenciador de senhas preenche a atual).
 */-->
 <th:block th:fragment="campoSenha(nome, rotulo, erroExtra)"
           th:with="comErro=${#fields.hasErrors(nome) or (erroExtra != null and #fields.hasErrors(erroExtra))}">
     <label th:for="${nome}" class="form-label" th:text="${rotulo}">Senha</label>
     <input type="password" th:id="${nome}" th:name="${nome}" class="form-control"
-           th:classappend="${comErro} ? 'is-invalid'" autocomplete="new-password">
+           th:classappend="${comErro} ? 'is-invalid'"
+           th:attr="autocomplete=(${nome == 'senhaAtual'} ? 'current-password' : 'new-password')">
     <div class="invalid-feedback" th:if="${#fields.hasErrors(nome)}"
          th:text="${#fields.errors(nome)[0]}">Erro</div>
     <div class="invalid-feedback" th:if="${erroExtra != null and #fields.hasErrors(erroExtra)}"

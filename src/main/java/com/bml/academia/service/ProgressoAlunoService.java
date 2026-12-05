@@ -14,6 +14,7 @@ import com.bml.academia.repository.ExecucaoTreinoRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -154,8 +155,16 @@ public class ProgressoAlunoService {
         return dia.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     }
 
+    /**
+     * Aluno do usuário logado. Um aluno desativado perde o acesso na hora, mesmo com a sessão aberta
+     * (desativar só impede o PRÓXIMO login).
+     */
     private Aluno buscarAluno(String username) {
-        return alunoRepository.findByUsuarioUsername(username)
+        Aluno aluno = alunoRepository.findByUsuarioUsername(username)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado."));
+        if (!aluno.isAtivo()) {
+            throw new AccessDeniedException("Aluno inativo.");
+        }
+        return aluno;
     }
 }

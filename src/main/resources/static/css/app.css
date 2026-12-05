@@ -245,3 +245,8 @@
     color: #6b7280;
     white-space: nowrap;
 }
+
+/* ---------- Alterar minha senha ---------- */
+.form-minha-senha {
+    max-width: 560px;
+}

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+    Formulário "Alterar minha senha", comum às áreas do admin e do aluno.
+    Parâmetros:
+      acao     -> URL do POST (ex.: @{/aluno/minha-senha})
+      cancelar -> URL do botão Cancelar
+    Requer "senhaForm" (AlterarSenhaForm) no modelo.
+*/-->
+<form th:fragment="formulario(acao, cancelar)" th:action="${acao}" th:object="${senhaForm}"
+      method="post" novalidate class="card border-0 shadow-sm form-minha-senha">
+    <div class="card-body row g-3">
+        <div class="col-12" th:replace="~{fragments/formulario :: errosGlobais}"></div>
+        <div class="col-12" th:insert="~{fragments/formulario :: campoSenha('senhaAtual', 'Senha atual', null)}"></div>
+        <div class="col-12">
+            <th:block th:insert="~{fragments/formulario :: campoSenha('novaSenha', 'Nova senha', null)}"></th:block>
+            <div class="form-text">De 6 a 72 caracteres, diferente da senha atual.</div>
+        </div>
+        <div class="col-12" th:insert="~{fragments/formulario :: campoSenha('confirmacaoSenha', 'Confirmar nova senha', 'senhaConfirmada')}"></div>
+        <div class="col-12 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-bml">
+                <i class="bi bi-key me-1"></i> Alterar senha
+            </button>
+            <a th:href="${cancelar}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </div>
+</form>
+</html>

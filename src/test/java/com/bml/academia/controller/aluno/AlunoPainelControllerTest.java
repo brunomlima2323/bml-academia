@@ -191,6 +191,18 @@ class AlunoPainelControllerTest {
     }
 
     @Test
+    @DisplayName("Aluno desativado com a sessão aberta perde o acesso na hora (403)")
+    void alunoDesativadoPerdeAcesso() throws Exception {
+        alunoDemo().desativar();
+
+        mockMvc.perform(get("/aluno")).andExpect(status().isForbidden());
+        mockMvc.perform(get("/aluno/treino")).andExpect(status().isForbidden());
+        mockMvc.perform(get("/aluno/progresso")).andExpect(status().isForbidden());
+        mockMvc.perform(post("/aluno/treino/series/{id}/alternar", primeiraSerie(treinoA()).getId()).with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("Remover a série ou o treino preserva o histórico já registrado")
     void remocaoPreservaHistorico() throws Exception {
         Aluno aluno = alunoDemo();

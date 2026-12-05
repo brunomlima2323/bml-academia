@@ -3,7 +3,7 @@
     Layout da área do aluno, pensado primeiro para celular (coluna estreita e centralizada,
     barra de navegação fixa no rodapé, como em apps de treino).
     Uso: <html th:replace="~{fragments/layout-aluno :: layout(~{::title}, ~{::main}, 'inicio')}">
-    menu: 'inicio', 'treino' ou 'progresso' (item destacado na navegação inferior).
+    menu: 'inicio', 'treino', 'progresso' ou 'conta' (item destacado na navegação inferior; 'conta' não destaca nenhum).
 */-->
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
@@ -18,6 +18,10 @@
         </a>
         <div class="d-flex align-items-center gap-3 text-white">
             <span class="small"><i class="bi bi-person-circle me-1"></i><span sec:authentication="name">aluno</span></span>
+            <a th:href="@{/aluno/minha-senha}" class="btn btn-sm btn-outline-light" title="Alterar minha senha"
+               aria-label="Alterar minha senha">
+                <i class="bi bi-key"></i>
+            </a>
             <form th:action="@{/logout}" method="post" class="m-0">
                 <button type="submit" class="btn btn-sm btn-outline-light" title="Sair">
                     <i class="bi bi-box-arrow-right"></i>

@@ -26,6 +26,10 @@
                         <i class="bi bi-check-circle-fill"></i>
                         Você saiu do sistema.
                     </div>
+                    <div th:if="${param.sessaoEncerrada}" class="alert alert-warning d-flex align-items-center gap-2" role="alert">
+                        <i class="bi bi-info-circle-fill"></i>
+                        Sua sessão foi encerrada porque o seu acesso foi alterado. Entre novamente.
+                    </div>
 
                     <!-- th:action adiciona automaticamente o token CSRF -->
                     <form th:action="@{/login}" method="post" novalidate>

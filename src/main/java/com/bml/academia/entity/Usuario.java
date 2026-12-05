@@ -9,10 +9,13 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /**
  * Conta de acesso ao sistema.
  * A senha é sempre armazenada como hash BCrypt e nunca sai da camada de segurança/serviço.
+ * O nome é usado pela equipe (admin/instrutor); o aluno tem os dados pessoais na entidade Aluno.
  */
 @Entity
 @Table(name = "usuario")
@@ -29,7 +32,16 @@ public class Usuario {
     @Column(nullable = false, length = 100)
     private String senha;
 
+    /** Nome de exibição dos membros da equipe. Opcional (alunos e o admin inicial não têm). */
+    @Column(length = 120)
+    private String nome;
+
+    /**
+     * Gravado como VARCHAR (e não como ENUM nativo do H2) para que novos perfis
+     * não exijam alterar a coluna. Bancos antigos são convertidos pelo AjusteEsquemaBanco.
+     */
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 20)
     private Perfil perfil;
 
@@ -69,6 +81,23 @@ public class Usuario {
 
     public Perfil getPerfil() {
         return perfil;
+    }
+
+    public void alterarPerfil(Perfil perfil) {
+        this.perfil = perfil;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
+    /** Nome para exibir: o nome cadastrado ou, na falta dele, o usuário de acesso. */
+    public String getNomeExibicao() {
+        return nome != null && !nome.isBlank() ? nome : username;
     }
 
     public boolean isAtivo() {

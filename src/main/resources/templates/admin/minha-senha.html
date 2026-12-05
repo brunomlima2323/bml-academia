@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!--/* Admin: alterar a própria senha. A senha de um aluno é redefinida na tela de alunos. */-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout-admin :: layout(~{::title}, ~{::main}, 'conta')}">
+<head>
+    <title>Alterar minha senha | BML Academias</title>
+</head>
+<body>
+<main>
+    <h1 class="h3 mb-1">Alterar minha senha</h1>
+    <p class="text-body-secondary mb-4">
+        Para trocar a senha de um aluno, use <a th:href="@{/admin/alunos}">Alunos</a> &rsaquo; <i class="bi bi-key"></i> Redefinir senha.
+    </p>
+    <div th:replace="~{fragments/form-minha-senha :: formulario(@{/admin/minha-senha}, @{/admin})}"></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!--/* Aluno: alterar a própria senha. */-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout-aluno :: layout(~{::title}, ~{::main}, 'conta')}">
+<head>
+    <title>Alterar minha senha | BML Academias</title>
+</head>
+<body>
+<main>
+    <h1 class="h4 fw-bold mb-1">Alterar minha senha</h1>
+    <p class="small text-body-secondary mb-3">Esqueceu a senha atual? Peça ao seu instrutor para redefini-la.</p>
+    <div th:replace="~{fragments/form-minha-senha :: formulario(@{/aluno/minha-senha}, @{/aluno})}"></div>
+</main>
+</body>
+</html>

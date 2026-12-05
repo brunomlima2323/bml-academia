@@ -8,12 +8,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.logout;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
@@ -26,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Testes de integração das regras de autenticação e autorização.
- * Usa os usuários criados pelo DataInitializer (admin/admin123 e aluno/aluno123).
+ * Usa os usuários criados pelo DataInitializer (admin/admin123, instrutor/instrutor123 e aluno/aluno123).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -41,6 +43,9 @@ class AutorizacaoTest {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private SessoesUsuario sessoesUsuario;
 
     // ---------- Acesso sem login ----------
 
@@ -93,6 +98,70 @@ class AutorizacaoTest {
     @DisplayName("ADMIN não acessa o painel do aluno")
     void adminNaoAcessaPainelAluno() throws Exception {
         mockMvc.perform(get("/aluno")).andExpect(status().isForbidden());
+    }
+
+    // ---------- INSTRUTOR ----------
+
+    @Test
+    @WithMockUser(roles = "INSTRUTOR")
+    @DisplayName("INSTRUTOR acessa painel, alunos, exercícios e treinos da área da equipe")
+    void instrutorAcessaAreaDaEquipe() throws Exception {
+        mockMvc.perform(get("/admin")).andExpect(status().isOk());
+        mockMvc.perform(get("/admin/alunos")).andExpect(status().isOk());
+        mockMvc.perform(get("/admin/alunos/novo")).andExpect(status().isOk());
+        mockMvc.perform(get("/admin/exercicios")).andExpect(status().isOk());
+        mockMvc.perform(get("/admin/treinos")).andExpect(status().isOk());
+        mockMvc.perform(get("/admin/treinos/novo")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "INSTRUTOR")
+    @DisplayName("INSTRUTOR não acessa a tela Equipe nem a área do aluno")
+    void instrutorNaoAcessaEquipeNemAreaDoAluno() throws Exception {
+        mockMvc.perform(get("/admin/equipe")).andExpect(status().isForbidden());
+        mockMvc.perform(get("/admin/equipe/novo")).andExpect(status().isForbidden());
+        mockMvc.perform(post("/admin/equipe").with(csrf())
+                        .param("nome", "Intruso").param("username", "intruso").param("perfil", "ADMIN")
+                        .param("senha", "senha123").param("confirmacaoSenha", "senha123"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/aluno")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ALUNO")
+    @DisplayName("ALUNO não acessa a tela Equipe")
+    void alunoNaoAcessaEquipe() throws Exception {
+        mockMvc.perform(get("/admin/equipe")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "INSTRUTOR")
+    @DisplayName("Rota raiz redireciona INSTRUTOR para /admin")
+    void raizRedirecionaInstrutor() throws Exception {
+        mockMvc.perform(get("/")).andExpect(redirectedUrl("/admin"));
+    }
+
+    @Test
+    @DisplayName("Login do instrutor autentica e redireciona para /admin")
+    void loginInstrutor() throws Exception {
+        mockMvc.perform(formLogin().user("instrutor").password("instrutor123"))
+                .andExpect(authenticated().withRoles("INSTRUTOR"))
+                .andExpect(redirectedUrl("/admin"));
+    }
+
+    @Test
+    @DisplayName("Sessão encerrada pelo sistema leva de volta ao login no próximo acesso")
+    void sessaoEncerradaVoltaAoLogin() throws Exception {
+        MockHttpSession sessao = (MockHttpSession) mockMvc
+                .perform(formLogin().user("instrutor").password("instrutor123"))
+                .andReturn().getRequest().getSession(false);
+
+        mockMvc.perform(get("/admin").session(sessao)).andExpect(status().isOk());
+
+        sessoesUsuario.encerrar("instrutor");
+
+        mockMvc.perform(get("/admin").session(sessao))
+                .andExpect(redirectedUrl("/login?sessaoEncerrada"));
     }
 
     // ---------- Redirecionamento por perfil ----------

@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <!--/*
-    Menu lateral do admin.
+    Menu lateral da área da equipe (administrador e instrutor).
+    O item "Equipe" só aparece para ADMIN (a rota também é protegida no SecurityConfig).
     Em telas grandes (lg+) fica fixo; em telas pequenas vira um offcanvas aberto pelo botão do header.
 */-->
 <aside th:fragment="sidebar(menu)" id="sidebar"
@@ -35,6 +37,10 @@
             <a class="nav-link" th:href="@{/admin/treinos}"
                th:classappend="${menu == 'treinos'} ? 'active'">
                 <i class="bi bi-clipboard2-pulse me-2"></i>Treinos
+            </a>
+            <a class="nav-link" th:href="@{/admin/equipe}" sec:authorize="hasRole('ADMIN')"
+               th:classappend="${menu == 'equipe'} ? 'active'">
+                <i class="bi bi-person-badge me-2"></i>Equipe
             </a>
         </nav>
     </div>
